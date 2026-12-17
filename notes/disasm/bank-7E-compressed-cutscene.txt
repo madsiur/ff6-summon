@@ -1,0 +1,4552 @@
+; From https://github.com/everything8215/ff6/blob/main/notes/ff3u.asm
+
+; compressed cutscene code
+
+7E/5000: 4C 0C 50     JMP $500C       ; title screen
+7E/5003: 4C F3 57     JMP $57F3       ; magitek march
+7E/5006: 4C C4 69     JMP $69C4       ; floating island
+7E/5009: 4C F2 6C     JMP $6CF2       ; world of ruin
+
+; [ Title Screen ]
+
+title_main:
+7E/500C: 08           PHP
+7E/500D: C2 30        REP #$30
+7E/500F: 48           PHA
+7E/5010: DA           PHX
+7E/5011: 5A           PHY
+7E/5012: 8B           PHB
+7E/5013: 0B           PHD
+7E/5014: 20 2F 50     JSR $502F       ; cutscene init
+7E/5017: 20 7F 50     JSR $507F       ; title screen init
+7E/501A: 20 F7 50     JSR $50F7       ; splash screen main loop
+7E/501D: 20 A8 50     JSR $50A8       ; title screen main loop
+7E/5020: 20 43 50     JSR $5043       ; stop music
+7E/5023: 20 4E 50     JSR $504E       ; disable interrupts
+7E/5026: C2 30        REP #$30
+7E/5028: 2B           PLD
+7E/5029: AB           PLB
+7E/502A: 7A           PLY
+7E/502B: FA           PLX
+7E/502C: 68           PLA
+7E/502D: 28           PLP
+7E/502E: 6B           RTL
+
+; [ Cutscene Init ]
+
+init_init:
+7E/502F: E2 20        SEP #$20
+7E/5031: A9 7E        LDA #$7E        ; set data bank
+7E/5033: 48           PHA
+7E/5034: AB           PLB
+7E/5035: A2 00 00     LDX #$0000      ; set direct page
+7E/5038: DA           PHX
+7E/5039: 2B           PLD
+7E/503A: A2 00 00     LDX #$0000      ; set $00
+7E/503D: 86 00        STX $00
+7E/503F: 20 62 50     JSR $5062       ; set up interrupt jump code
+7E/5042: 60           RTS
+
+; [ Stop Music ]
+
+sound_off:
+7E/5043: A9 F0        LDA #$F0
+7E/5045: 8F 00 13 00  STA $001300
+7E/5049: 22 04 00 C5  JSL $C50004     ; spc command
+7E/504D: 60           RTS
+
+; [ Disable Interrupts ]
+
+out_out:
+7E/504E: A9 8F        LDA #$8F
+7E/5050: 8F 00 21 00  STA $002100
+7E/5054: 7B           TDC
+7E/5055: 8F 00 42 00  STA $004200
+7E/5059: 8F 0B 42 00  STA $00420B
+7E/505D: 8F 0C 42 00  STA $00420C
+7E/5061: 60           RTS
+
+; [ Set Up Interrupt Jump Code ]
+
+set_vector_local:
+7E/5062: A9 5C        LDA #$5C
+7E/5064: 8D 00 15     STA $1500
+7E/5067: 8D 04 15     STA $1504
+7E/506A: A2 33 72     LDX #$7233
+7E/506D: 8E 01 15     STX $1501
+7E/5070: A2 64 72     LDX #$7264
+7E/5073: 8E 05 15     STX $1505
+7E/5076: A9 7E        LDA #$7E
+7E/5078: 8D 03 15     STA $1503
+7E/507B: 8D 07 15     STA $1507
+7E/507E: 60           RTS
+
+; [ Title Screen Init ]
+
+title_init:
+7E/507F: 20 11 77     JSR $7711
+7E/5082: 7B           TDC
+7E/5083: 20 93 50     JSR $5093       ; play opening theme 1
+7E/5086: 20 15 78     JSR $7815
+7E/5089: 20 4F 78     JSR $784F       ; clear vram
+7E/508C: 20 85 74     JSR $7485       ; reset threads
+7E/508F: 20 FA 78     JSR $78FA       ; load title/intro graphics
+7E/5092: 60           RTS
+
+; [ Play Opening Theme 1 ]
+
+; A = master volume
+
+7E/5093: 8F 02 13 00  STA $001302
+7E/5097: A9 10        LDA #$10
+7E/5099: 8F 00 13 00  STA $001300
+7E/509D: A9 02        LDA #$02        ; song $02 (opening theme 1)
+7E/509F: 8F 01 13 00  STA $001301
+7E/50A3: 22 04 00 C5  JSL $C50004     ; spc command
+7E/50A7: 60           RTS
+
+; [ Title Screen Main Loop ]
+
+title_exec:
+7E/50A8: 7B           TDC
+7E/50A9: A5 19        LDA $19
+7E/50AB: 30 18        BMI $50C5
+7E/50AD: 0A           ASL
+7E/50AE: AA           TAX
+7E/50AF: FC DF 50     JSR ($50DF,X)
+7E/50B2: A5 06        LDA $06
+7E/50B4: 89 80        BIT #$80
+7E/50B6: D0 08        BNE $50C0
+7E/50B8: 20 0F 75     JSR $750F
+7E/50BB: 20 FD 71     JSR $71FD
+7E/50BE: 80 E8        BRA $50A8
+7E/50C0: A9 FF        LDA #$FF
+7E/50C2: 8D 00 02     STA $0200
+7E/50C5: A0 0F 00     LDY #$000F
+7E/50C8: 84 15        STY $15
+7E/50CA: A9 00        LDA #$00
+7E/50CC: A0 A0 55     LDY #$55A0
+7E/50CF: 20 DC 74     JSR $74DC
+7E/50D2: A4 15        LDY $15
+7E/50D4: F0 08        BEQ $50DE
+7E/50D6: 20 0F 75     JSR $750F
+7E/50D9: 20 FD 71     JSR $71FD
+7E/50DC: 80 F4        BRA $50D2
+7E/50DE: 60           RTS
+
+; title screen jump table
+7E/50DF:              .DW $51AE, $5280, $5297, $52A6, $52E0, $52EC, $533F, $5377
+7E/50EF:              .DW $538A, $539C, $53B5, $53BC
+
+; [ Splash Screen Main Loop ]
+
+7E/50F7: 7B           TDC
+7E/50F8: A5 19        LDA $19
+7E/50FA: 30 0D        BMI $5109
+7E/50FC: 0A           ASL
+7E/50FD: AA           TAX
+7E/50FE: FC 31 51     JSR ($5131,X)
+7E/5101: 20 0F 75     JSR $750F
+7E/5104: 20 FD 71     JSR $71FD
+7E/5107: 80 EE        BRA $50F7
+7E/5109: A0 0F 00     LDY #$000F
+7E/510C: 84 15        STY $15
+7E/510E: A9 00        LDA #$00
+7E/5110: A0 A0 55     LDY #$55A0
+7E/5113: 20 DC 74     JSR $74DC
+7E/5116: A4 15        LDY $15
+7E/5118: F0 08        BEQ $5122
+7E/511A: 20 0F 75     JSR $750F
+7E/511D: 20 FD 71     JSR $71FD
+7E/5120: 80 F4        BRA $5116
+7E/5122: 7B           TDC
+7E/5123: A8           TAY
+7E/5124: 85 19        STA $19
+7E/5126: 84 25        STY $25
+7E/5128: 84 27        STY $27
+7E/512A: 20 85 74     JSR $7485
+7E/512D: 20 4E 50     JSR $504E
+7E/5130: 60           RTS
+
+; splash screen jump table
+7E/5131:              .DW $5155, .DW $51A5
+
+; splash screen color palettes
+7E/5135:              .DW $0000, $1063, $77BD, $0000, $7FFF, $7FFF, $7FFF, $7FFF
+7E/5145:              .DW $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF
+
+; [ Splash Screen $00: Init ]
+
+7E/5155: 20 06 53     JSR $5306
+7E/5158: A2 00 30     LDX #$3000
+7E/515B: A0 65 74     LDY #$7465
+7E/515E: 20 24 73     JSR $7324
+7E/5161: A2 20 30     LDX #$3020
+7E/5164: A0 65 74     LDY #$7465
+7E/5167: 20 24 73     JSR $7324
+7E/516A: A2 20 31     LDX #$3120
+7E/516D: A0 65 74     LDY #$7465
+7E/5170: 20 24 73     JSR $7324
+7E/5173: A2 20 31     LDX #$3120
+7E/5176: A0 43 7B     LDY #$7B43
+7E/5179: A9 01        LDA #$01
+7E/517B: 20 3A 73     JSR $733A
+7E/517E: A2 00 30     LDX #$3000
+7E/5181: A0 45 74     LDY #$7445
+7E/5184: A9 01        LDA #$01
+7E/5186: 20 3A 73     JSR $733A
+7E/5189: A2 20 30     LDX #$3020
+7E/518C: A0 35 51     LDY #$5135
+7E/518F: A9 01        LDA #$01
+7E/5191: 20 3A 73     JSR $733A
+7E/5194: A0 00 01     LDY #$0100
+7E/5197: 84 25        STY $25
+7E/5199: A0 2C 01     LDY #$012C      ; wait 300 frames
+7E/519C: 84 15        STY $15
+7E/519E: E6 19        INC $19
+7E/51A0: A9 0F        LDA #$0F
+7E/51A2: 85 32        STA $32
+7E/51A4: 60           RTS
+
+; [ Splash Screen $01: Wait ]
+
+7E/51A5: A4 15        LDY $15
+7E/51A7: D0 04        BNE $51AD
+7E/51A9: A9 FF        LDA #$FF
+7E/51AB: 85 19        STA $19
+7E/51AD: 60           RTS
+
+; [ Title Screen $00: Init ]
+
+7E/51AE: A2 20 31     LDX #$3120
+7E/51B1: A0 63 7B     LDY #$7B63      ; dark palette
+7E/51B4: 20 24 73     JSR $7324       ; load color palette
+7E/51B7: A2 40 31     LDX #$3140
+7E/51BA: A0 43 7B     LDY #$7B43      ; intro palette 0
+7E/51BD: 20 24 73     JSR $7324       ; load color palette
+7E/51C0: A2 00 30     LDX #$3000
+7E/51C3: A0 65 74     LDY #$7465      ; black palette
+7E/51C6: 20 24 73     JSR $7324       ; load color palette
+7E/51C9: A2 20 30     LDX #$3020
+7E/51CC: A0 C3 7B     LDY #$7BC3      ; intro palette 4
+7E/51CF: 20 24 73     JSR $7324       ; load color palette
+7E/51D2: A2 C0 30     LDX #$30C0
+7E/51D5: A0 65 74     LDY #$7465      ; black palette
+7E/51D8: 20 24 73     JSR $7324       ; load color palette
+7E/51DB: A2 40 30     LDX #$3040
+7E/51DE: A0 65 74     LDY #$7465      ; black palette
+7E/51E1: 20 24 73     JSR $7324       ; load color palette
+7E/51E4: A2 60 30     LDX #$3060
+7E/51E7: A0 65 74     LDY #$7465      ; black palette
+7E/51EA: 20 24 73     JSR $7324       ; load color palette
+7E/51ED: A2 E0 30     LDX #$30E0
+7E/51F0: A0 65 74     LDY #$7465      ; black palette
+7E/51F3: 20 24 73     JSR $7324       ; load color palette
+7E/51F6: A2 A0 30     LDX #$30A0
+7E/51F9: A0 65 74     LDY #$7465      ; black palette
+7E/51FC: 20 24 73     JSR $7324       ; load color palette
+7E/51FF: A2 C0 30     LDX #$30C0
+7E/5202: A0 03 7C     LDY #$7C03      ; intro palette 6
+7E/5205: A9 04        LDA #$04
+7E/5207: 20 3A 73     JSR $733A       ; create color palette thread
+7E/520A: A2 40 30     LDX #$3040
+7E/520D: A0 23 7C     LDY #$7C23      ; intro palette 7
+7E/5210: A9 04        LDA #$04
+7E/5212: 20 3A 73     JSR $733A       ; create color palette thread
+7E/5215: A2 60 30     LDX #$3060
+7E/5218: A0 23 7C     LDY #$7C23      ; intro palette 7
+7E/521B: A9 04        LDA #$04
+7E/521D: 20 3A 73     JSR $733A       ; create color palette thread
+7E/5220: A2 E0 30     LDX #$30E0
+7E/5223: A0 43 7C     LDY #$7C43      ; intro palette 8 (narshe w/ lights on)
+7E/5226: A9 04        LDA #$04
+7E/5228: 20 3A 73     JSR $733A       ; create color palette thread
+7E/522B: A2 A0 30     LDX #$30A0
+7E/522E: A0 E3 7B     LDY #$7BE3      ; intro palette 5
+7E/5231: A9 04        LDA #$04
+7E/5233: 20 3A 73     JSR $733A       ; create color palette thread
+7E/5236: A9 01        LDA #$01
+7E/5238: A0 39 55     LDY #$5539
+7E/523B: 20 DC 74     JSR $74DC
+7E/523E: A0 3C 00     LDY #$003C
+7E/5241: 84 15        STY $15
+7E/5243: E6 19        INC $19
+7E/5245: A9 0F        LDA #$0F
+7E/5247: 85 32        STA $32
+7E/5249: A9 01        LDA #$01
+7E/524B: A0 C8 55     LDY #$55C8
+7E/524E: 20 DC 74     JSR $74DC
+7E/5251: C2 20        REP #$20
+7E/5253: A9 40 30     LDA #$3040
+7E/5256: 9D 01 37     STA $3701,X
+7E/5259: E2 20        SEP #$20
+7E/525B: A9 01        LDA #$01
+7E/525D: A0 C8 55     LDY #$55C8
+7E/5260: 20 DC 74     JSR $74DC
+7E/5263: C2 20        REP #$20
+7E/5265: A9 60 30     LDA #$3060
+7E/5268: 9D 01 37     STA $3701,X
+7E/526B: E2 20        SEP #$20
+7E/526D: A9 01        LDA #$01
+7E/526F: A0 C8 55     LDY #$55C8
+7E/5272: 20 DC 74     JSR $74DC
+7E/5275: C2 20        REP #$20
+7E/5277: A9 C0 30     LDA #$30C0
+7E/527A: 9D 01 37     STA $3701,X
+7E/527D: E2 20        SEP #$20
+7E/527F: 60           RTS
+
+7E/5280: A4 15        LDY $15
+7E/5282: D0 12        BNE $5296
+7E/5284: E6 19        INC $19
+7E/5286: A0 43 04     LDY #$0443
+7E/5289: 84 15        STY $15
+7E/528B: A9 FF        LDA #$FF
+7E/528D: 8F 05 13 00  STA $001305
+7E/5291: A9 FF        LDA #$FF
+7E/5293: 20 93 50     JSR $5093
+7E/5296: 60           RTS
+
+7E/5297: A4 15        LDY $15
+7E/5299: D0 0A        BNE $52A5
+7E/529B: 20 97 78     JSR $7897
+7E/529E: A0 1E 00     LDY #$001E
+7E/52A1: 84 15        STY $15
+7E/52A3: E6 19        INC $19
+7E/52A5: 60           RTS
+
+7E/52A6: A4 15        LDY $15
+7E/52A8: D0 35        BNE $52DF
+7E/52AA: A9 00        LDA #$00
+7E/52AC: A0 C5 53     LDY #$53C5
+7E/52AF: 20 DC 74     JSR $74DC
+7E/52B2: A9 00        LDA #$00
+7E/52B4: A0 31 54     LDY #$5431
+7E/52B7: 20 DC 74     JSR $74DC
+7E/52BA: A9 00        LDA #$00
+7E/52BC: A0 AF 54     LDY #$54AF
+7E/52BF: 20 DC 74     JSR $74DC
+7E/52C2: A2 00 30     LDX #$3000
+7E/52C5: A0 83 7B     LDY #$7B83      ; flames palette
+7E/52C8: A9 02        LDA #$02
+7E/52CA: 20 3A 73     JSR $733A
+7E/52CD: A2 20 30     LDX #$3020
+7E/52D0: A0 A3 7B     LDY #$7BA3
+7E/52D3: A9 01        LDA #$01
+7E/52D5: 20 3A 73     JSR $733A
+7E/52D8: A0 4A 01     LDY #$014A
+7E/52DB: 84 15        STY $15
+7E/52DD: E6 19        INC $19
+7E/52DF: 60           RTS
+
+7E/52E0: A4 15        LDY $15
+7E/52E2: D0 07        BNE $52EB
+7E/52E4: E6 19        INC $19
+7E/52E6: A0 F0 00     LDY #$00F0
+7E/52E9: 84 15        STY $15
+7E/52EB: 60           RTS
+
+7E/52EC: A4 15        LDY $15
+7E/52EE: D0 15        BNE $5305
+7E/52F0: E6 19        INC $19
+7E/52F2: A0 C0 03     LDY #$03C0
+7E/52F5: 84 15        STY $15
+7E/52F7: 20 06 53     JSR $5306
+7E/52FA: A2 20 31     LDX #$3120
+7E/52FD: A0 43 7B     LDY #$7B43      ; intro/splash color palettes
+7E/5300: A9 04        LDA #$04
+7E/5302: 20 3A 73     JSR $733A
+7E/5305: 60           RTS
+
+7E/5306: A9 00        LDA #$00
+7E/5308: A0 DB 76     LDY #$76DB
+7E/530B: 20 DC 74     JSR $74DC
+7E/530E: C2 20        REP #$20
+7E/5310: A9 5C 7A     LDA #$7A5C
+7E/5313: 9D 00 35     STA $3500,X
+7E/5316: E2 20        SEP #$20
+7E/5318: A9 40        LDA #$40
+7E/531A: 9D 01 33     STA $3301,X
+7E/531D: A9 A0        LDA #$A0
+7E/531F: 9D 01 34     STA $3401,X
+7E/5322: A9 00        LDA #$00
+7E/5324: A0 DB 76     LDY #$76DB
+7E/5327: 20 DC 74     JSR $74DC
+7E/532A: C2 20        REP #$20
+7E/532C: A9 5F 7A     LDA #$7A5F
+7E/532F: 9D 00 35     STA $3500,X
+7E/5332: E2 20        SEP #$20
+7E/5334: A9 90        LDA #$90
+7E/5336: 9D 01 33     STA $3301,X
+7E/5339: A9 A0        LDA #$A0
+7E/533B: 9D 01 34     STA $3401,X
+7E/533E: 60           RTS
+
+7E/533F: A4 15        LDY $15
+7E/5341: D0 33        BNE $5376
+7E/5343: E6 19        INC $19
+7E/5345: A0 00 01     LDY #$0100
+7E/5348: 84 15        STY $15
+7E/534A: A2 00 31     LDX #$3100
+7E/534D: A0 63 7B     LDY #$7B63
+7E/5350: A9 02        LDA #$02
+7E/5352: 20 3A 73     JSR $733A
+7E/5355: A2 20 31     LDX #$3120
+7E/5358: A0 63 7B     LDY #$7B63
+7E/535B: A9 04        LDA #$04
+7E/535D: 20 3A 73     JSR $733A
+7E/5360: A2 00 30     LDX #$3000
+7E/5363: A0 63 7B     LDY #$7B63
+7E/5366: A9 08        LDA #$08
+7E/5368: 20 3A 73     JSR $733A
+7E/536B: A2 20 30     LDX #$3020
+7E/536E: A0 63 7B     LDY #$7B63
+7E/5371: A9 08        LDA #$08
+7E/5373: 20 3A 73     JSR $733A
+7E/5376: 60           RTS
+
+7E/5377: A4 15        LDY $15
+7E/5379: D0 0E        BNE $5389
+7E/537B: A9 40        LDA #$40
+7E/537D: 04 33        TSB $33
+7E/537F: E6 19        INC $19
+7E/5381: A0 01 00     LDY #$0001
+7E/5384: 84 15        STY $15
+7E/5386: 20 BD 5C     JSR $5CBD
+7E/5389: 60           RTS
+
+7E/538A: A4 15        LDY $15
+7E/538C: D0 0D        BNE $539B
+7E/538E: E6 19        INC $19
+7E/5390: 64 31        STZ $31
+7E/5392: A9 80        LDA #$80
+7E/5394: 85 33        STA $33
+7E/5396: A0 A0 03     LDY #$03A0
+7E/5399: 84 15        STY $15
+7E/539B: 60           RTS
+
+7E/539C: A4 15        LDY $15
+7E/539E: D0 08        BNE $53A8
+7E/53A0: A0 E0 01     LDY #$01E0
+7E/53A3: 84 15        STY $15
+7E/53A5: E6 19        INC $19
+7E/53A7: 60           RTS
+
+7E/53A8: A5 18        LDA $18
+7E/53AA: 29 03        AND #$03
+7E/53AC: D0 06        BNE $53B4
+7E/53AE: C2 20        REP #$20
+7E/53B0: E6 27        INC $27
+7E/53B2: E2 20        SEP #$20
+7E/53B4: 60           RTS
+
+7E/53B5: A4 15        LDY $15
+7E/53B7: D0 02        BNE $53BB
+7E/53B9: E6 19        INC $19
+7E/53BB: 60           RTS
+
+; [ Title Screen $0B: Terminate ]
+
+7E/53BC: A9 FF        LDA #$FF
+7E/53BE: 85 19        STA $19
+7E/53C0: 7B           TDC
+7E/53C1: 8D 00 02     STA $0200
+7E/53C4: 60           RTS
+
+7E/53C5: AA           TAX
+7E/53C6: 7C C9 53     JMP ($53C9,X)
+
+7E/53C9:              .DW $53CD, $53D5
+
+7E/53CD: A6 1D        LDX $1D
+7E/53CF: FE 00 3A     INC $3A00,X
+7E/53D2: 9E 01 37     STZ $3701,X
+7E/53D5: A5 33        LDA $33
+7E/53D7: 30 56        BMI $542F
+7E/53D9: A6 1D        LDX $1D
+7E/53DB: 7B           TDC
+7E/53DC: A8           TAY
+7E/53DD: 9E 01 38     STZ $3801,X
+7E/53E0: A6 1D        LDX $1D
+7E/53E2: BD 01 37     LDA $3701,X
+7E/53E5: 18           CLC
+7E/53E6: 7D 01 38     ADC $3801,X
+7E/53E9: 20 A5 54     JSR $54A5
+7E/53EC: 48           PHA
+7E/53ED: AF 12 42 00  LDA $004212
+7E/53F1: 29 40        AND #$40
+7E/53F3: F0 F8        BEQ $53ED
+7E/53F5: A9 08        LDA #$08
+7E/53F7: 8F 1B 21 00  STA $00211B
+7E/53FB: 7B           TDC
+7E/53FC: 8F 1B 21 00  STA $00211B
+7E/5400: 68           PLA
+7E/5401: 8F 1C 21 00  STA $00211C
+7E/5405: 8F 1C 21 00  STA $00211C
+7E/5409: A6 1D        LDX $1D
+7E/540B: C2 20        REP #$20
+7E/540D: AF 35 21 00  LDA $002135
+7E/5411: 99 80 41     STA $4180,Y
+7E/5414: E2 20        SEP #$20
+7E/5416: A6 1D        LDX $1D
+7E/5418: BD 01 38     LDA $3801,X
+7E/541B: 18           CLC
+7E/541C: 69 04        ADC #$04
+7E/541E: 9D 01 38     STA $3801,X
+7E/5421: C8           INY
+7E/5422: C8           INY
+7E/5423: C8           INY
+7E/5424: C8           INY
+7E/5425: C0 C0 00     CPY #$00C0
+7E/5428: D0 B6        BNE $53E0
+7E/542A: FE 01 37     INC $3701,X
+7E/542D: 38           SEC
+7E/542E: 60           RTS
+7E/542F: 18           CLC
+7E/5430: 60           RTS
+
+7E/5431: AA           TAX
+7E/5432: 7C 35 54     JMP ($5435,X)
+
+7E/5435:              .DW $5439, $5441
+
+7E/5439: A6 1D        LDX $1D
+7E/543B: FE 00 3A     INC $3A00,X
+7E/543E: 9E 00 39     STZ $3900,X
+7E/5441: A5 33        LDA $33
+7E/5443: 30 5B        BMI $54A0
+7E/5445: A6 1D        LDX $1D
+7E/5447: 7B           TDC
+7E/5448: A8           TAY
+7E/5449: A9 10        LDA #$10
+7E/544B: 9D 01 38     STA $3801,X
+7E/544E: A6 1D        LDX $1D
+7E/5450: BD 01 37     LDA $3701,X
+7E/5453: 18           CLC
+7E/5454: 7D 01 38     ADC $3801,X
+7E/5457: 20 A5 54     JSR $54A5
+7E/545A: 48           PHA
+7E/545B: AF 12 42 00  LDA $004212
+7E/545F: 29 40        AND #$40
+7E/5461: F0 F8        BEQ $545B
+7E/5463: A9 0A        LDA #$0A
+7E/5465: 8F 1B 21 00  STA $00211B
+7E/5469: 7B           TDC
+7E/546A: 8F 1B 21 00  STA $00211B
+7E/546E: 68           PLA
+7E/546F: 8F 1C 21 00  STA $00211C
+7E/5473: 8F 1C 21 00  STA $00211C
+7E/5477: A6 1D        LDX $1D
+7E/5479: C2 20        REP #$20
+7E/547B: AF 35 21 00  LDA $002135
+7E/547F: 99 00 45     STA $4500,Y
+7E/5482: 99 02 45     STA $4502,Y
+7E/5485: E2 20        SEP #$20
+7E/5487: A6 1D        LDX $1D
+7E/5489: BD 01 38     LDA $3801,X
+7E/548C: 18           CLC
+7E/548D: 69 04        ADC #$04
+7E/548F: 9D 01 38     STA $3801,X
+7E/5492: C8           INY
+7E/5493: C8           INY
+7E/5494: C8           INY
+7E/5495: C8           INY
+7E/5496: C0 C0 00     CPY #$00C0
+7E/5499: D0 B3        BNE $544E
+7E/549B: FE 01 37     INC $3701,X
+7E/549E: 38           SEC
+7E/549F: 60           RTS
+7E/54A0: 18           CLC
+7E/54A1: 60           RTS
+7E/54A2: 18           CLC
+7E/54A3: 69 40        ADC #$40
+7E/54A5: EB           XBA
+7E/54A6: A5 00        LDA $00
+7E/54A8: EB           XBA
+7E/54A9: AA           TAX
+7E/54AA: BF 6D FE C2  LDA $C2FE6D,X   ; sin/cos table
+7E/54AE: 60           RTS
+
+7E/54AF: AA           TAX
+7E/54B0: 7C B3 54     JMP ($54B3,X)
+
+7E/54B3:              .DW $54B7, $54C1
+
+7E/54B7: A6 1D        LDX $1D
+7E/54B9: FE 00 3A     INC $3A00,X
+7E/54BC: A9 01        LDA #$01
+7E/54BE: 9D 00 39     STA $3900,X
+7E/54C1: A5 18        LDA $18
+7E/54C3: 29 01        AND #$01
+7E/54C5: F0 0F        BEQ $54D6
+7E/54C7: A6 1D        LDX $1D
+7E/54C9: BD 00 39     LDA $3900,X
+7E/54CC: C9 40        CMP #$40
+7E/54CE: F0 08        BEQ $54D8
+7E/54D0: 20 DA 54     JSR $54DA
+7E/54D3: FE 00 39     INC $3900,X
+7E/54D6: 38           SEC
+7E/54D7: 60           RTS
+7E/54D8: 18           CLC
+7E/54D9: 60           RTS
+
+7E/54DA: A9 40        LDA #$40
+7E/54DC: 8F 05 42 00  STA $004205
+7E/54E0: 7B           TDC
+7E/54E1: 8F 04 42 00  STA $004204
+7E/54E5: BD 00 39     LDA $3900,X
+7E/54E8: 8F 06 42 00  STA $004206
+7E/54EC: EA           NOP
+7E/54ED: EA           NOP
+7E/54EE: EA           NOP
+7E/54EF: EA           NOP
+7E/54F0: EA           NOP
+7E/54F1: 64 F2        STZ $F2
+7E/54F3: A0 FC 00     LDY #$00FC
+7E/54F6: 64 E2        STZ $E2
+7E/54F8: 64 E9        STZ $E9
+7E/54FA: 64 EA        STZ $EA
+7E/54FC: AF 15 42 00  LDA $004215
+7E/5500: 85 E8        STA $E8
+7E/5502: AF 14 42 00  LDA $004214
+7E/5506: 85 E7        STA $E7
+7E/5508: BD 00 39     LDA $3900,X
+7E/550B: C5 E2        CMP $E2
+7E/550D: 90 02        BCC $5511
+7E/550F: 80 07        BRA $5518
+7E/5511: C2 20        REP #$20
+7E/5513: A9 00 01     LDA #$0100
+7E/5516: 80 0C        BRA $5524
+7E/5518: 7B           TDC
+7E/5519: A5 EA        LDA $EA
+7E/551B: 38           SEC
+7E/551C: E5 E2        SBC $E2
+7E/551E: C2 20        REP #$20
+7E/5520: 49 FF FF     EOR #$FFFF
+7E/5523: 1A           INC
+7E/5524: 99 FA 3D     STA $3DFA,Y
+7E/5527: A5 E7        LDA $E7
+7E/5529: 18           CLC
+7E/552A: 65 E9        ADC $E9
+7E/552C: 85 E9        STA $E9
+7E/552E: E2 20        SEP #$20
+7E/5530: E6 E2        INC $E2
+7E/5532: 88           DEY
+7E/5533: 88           DEY
+7E/5534: 88           DEY
+7E/5535: 88           DEY
+7E/5536: D0 D0        BNE $5508
+7E/5538: 60           RTS
+
+7E/5539: AA           TAX
+7E/553A: 7C 3D 55     JMP ($553D,X)
+
+7E/553D:              .DW $5541, $5559
+
+7E/5541: A0 FF FF     LDY #$FFFF
+7E/5544: 84 10        STY $10
+7E/5546: A0 40 00     LDY #$0040
+7E/5549: 84 0E        STY $0E
+7E/554B: A9 7F        LDA #$7F
+7E/554D: 85 14        STA $14
+7E/554F: A0 01 00     LDY #$0001
+7E/5552: 84 27        STY $27
+7E/5554: A6 1D        LDX $1D
+7E/5556: FE 00 3A     INC $3A00,X
+7E/5559: A5 18        LDA $18
+7E/555B: 29 03        AND #$03
+7E/555D: D0 36        BNE $5595
+7E/555F: C2 20        REP #$20
+7E/5561: A5 27        LDA $27
+7E/5563: C9 1F 01     CMP #$011F
+7E/5566: F0 2F        BEQ $5597
+7E/5568: C9 00 01     CMP #$0100
+7E/556B: B0 24        BCS $5591
+7E/556D: 29 07 00     AND #$0007
+7E/5570: D0 1F        BNE $5591
+7E/5572: A5 27        LDA $27
+7E/5574: 38           SEC
+7E/5575: E9 08 00     SBC #$0008
+7E/5578: 29 F8 FF     AND #$FFF8
+7E/557B: 0A           ASL
+7E/557C: 0A           ASL
+7E/557D: 0A           ASL
+7E/557E: 18           CLC
+7E/557F: 69 C0 23     ADC #$23C0
+7E/5582: 85 12        STA $12
+7E/5584: A5 27        LDA $27
+7E/5586: 38           SEC
+7E/5587: E9 08 00     SBC #$0008
+7E/558A: 29 F8 FF     AND #$FFF8
+7E/558D: 0A           ASL
+7E/558E: 0A           ASL
+7E/558F: 85 10        STA $10
+7E/5591: E6 27        INC $27
+7E/5593: E2 20        SEP #$20
+7E/5595: 38           SEC
+7E/5596: 60           RTS
+7E/5597: E2 20        SEP #$20
+7E/5599: A0 FF FF     LDY #$FFFF
+7E/559C: 84 10        STY $10
+7E/559E: 18           CLC
+7E/559F: 60           RTS
+
+7E/55A0: AA           TAX
+7E/55A1: 7C A4 55     JMP ($55A4,X)
+
+7E/55A4:              .DW $55A8, $55B2
+
+7E/55A8: A6 1D        LDX $1D
+7E/55AA: FE 00 3A     INC $3A00,X
+7E/55AD: A9 0F        LDA #$0F
+7E/55AF: 9D 01 33     STA $3301,X
+7E/55B2: A4 15        LDY $15
+7E/55B4: F0 0C        BEQ $55C2
+7E/55B6: A6 1D        LDX $1D
+7E/55B8: BD 01 33     LDA $3301,X
+7E/55BB: 85 32        STA $32
+7E/55BD: DE 01 33     DEC $3301,X
+7E/55C0: 38           SEC
+7E/55C1: 60           RTS
+7E/55C2: A9 80        LDA #$80
+7E/55C4: 85 32        STA $32
+7E/55C6: 18           CLC
+7E/55C7: 60           RTS
+
+7E/55C8: AA           TAX
+7E/55C9: 7C CC 55     JMP ($55CC,X)
+
+7E/55CC:              .DW $55D2, $55EB, $5620
+
+7E/55D2: A6 1D        LDX $1D
+7E/55D4: FE 00 3A     INC $3A00,X
+7E/55D7: A9 80        LDA #$80
+7E/55D9: 9D 00 36     STA $3600,X
+7E/55DC: C2 20        REP #$20
+7E/55DE: A9 3E 56     LDA #$563E
+7E/55E1: 9D 00 35     STA $3500,X
+7E/55E4: E2 20        SEP #$20
+7E/55E6: 20 5F 75     JSR $755F
+7E/55E9: 38           SEC
+7E/55EA: 60           RTS
+7E/55EB: A6 1D        LDX $1D
+7E/55ED: BD 00 36     LDA $3600,X
+7E/55F0: F0 17        BEQ $5609
+7E/55F2: C9 01        CMP #$01
+7E/55F4: F0 07        BEQ $55FD
+7E/55F6: A6 1D        LDX $1D
+7E/55F8: DE 00 36     DEC $3600,X
+7E/55FB: 38           SEC
+7E/55FC: 60           RTS
+7E/55FD: A9 02        LDA #$02
+7E/55FF: A0 F9 56     LDY #$56F9
+7E/5602: 20 DC 74     JSR $74DC
+7E/5605: E6 36        INC $36
+7E/5607: 80 ED        BRA $55F6
+7E/5609: BD 01 3B     LDA $3B01,X
+7E/560C: C9 FE        CMP #$FE
+7E/560E: D0 03        BNE $5613
+7E/5610: FE 00 3A     INC $3A00,X
+7E/5613: C2 20        REP #$20
+7E/5615: BD 01 37     LDA $3701,X
+7E/5618: AA           TAX
+7E/5619: E2 20        SEP #$20
+7E/561B: 20 75 75     JSR $7575
+7E/561E: 38           SEC
+7E/561F: 60           RTS
+7E/5620: 20 30 56     JSR $5630
+7E/5623: A6 1D        LDX $1D
+7E/5625: 9D 00 36     STA $3600,X
+7E/5628: A9 01        LDA #$01
+7E/562A: 9D 00 3A     STA $3A00,X
+7E/562D: 4C DC 55     JMP $55DC
+
+; [ generate random number ]
+
+rnd_get:
+7E/5630: 7B           TDC
+7E/5631: E6 34        INC $34
+7E/5633: A5 18        LDA $18
+7E/5635: 18           CLC
+7E/5636: 65 34        ADC $34
+7E/5638: AA           TAX
+7E/5639: BF 00 FD C0  LDA $C0FD00,X
+7E/563D: 60           RTS
+
+7E/563E:              .DW $7C23 \ .DB $01
+7E/5641:              .DW $5659 \ .DB $02
+7E/5644:              .DW $56D9 \ .DB $01
+7E/5647:              .DW $5659 \ .DB $02
+7E/564A:              .DW $56D9 \ .DB $01
+7E/564D:              .DW $5679 \ .DB $02
+7E/5650:              .DW $5699 \ .DB $03
+7E/5653:              .DW $56B9 \ .DB $04
+7E/5656:              .DW $56D9 \ .DB $FE
+
+7E/5659:              .DW $1063, $66DE, $565B, $45B4, $352E, $3108, $2CE8, $28C7
+7E/5669:              .DW $24A6, $1CA5, $1884, $1464, $1063, $21BB, $1136, $737F
+7E/5679:              .DW $0000, $5239, $45D7, $3951, $2CEC, $2CE7, $28C7, $24A6
+7E/5689:              .DW $2085, $1884, $1484, $1464, $1063, $21BB, $1136, $5A7B
+7E/5699:              .DW $0000, $3D94, $3553, $2CEE, $24AA, $24A5, $2085, $1C64
+7E/56A9:              .DW $1464, $1063, $1063, $1063, $1063, $21BB, $1136, $45D6
+7E/56B9:              .DW $0000, $20AA, $20A7, $1C85, $1843, $1063, $1063, $1063
+7E/56C9:              .DW $1063, $1063, $1063, $1063, $1063, $21BB, $1136, $24CC
+7E/56D9:              .DW $0000, $1063, $1063, $1063, $1063, $1063, $1063, $1063
+7E/56E9:              .DW $1063, $1063, $1063, $1063, $1063, $21BB, $1136, $1063
+
+7E/56F9: AA           TAX
+7E/56FA: 7C FD 56     JMP ($56FD,X)
+
+7E/56FD:              .DW $5701, $5736
+
+7E/5701: A6 1D        LDX $1D
+7E/5703: FE 00 3A     INC $3A00,X
+7E/5706: 20 30 56     JSR $5630
+7E/5709: 29 03        AND #$03
+7E/570B: F0 37        BEQ $5744
+7E/570D: 0A           ASL
+7E/570E: AA           TAX
+7E/570F: C2 20        REP #$20
+7E/5711: BD 46 57     LDA $5746,X
+7E/5714: A6 1D        LDX $1D
+7E/5716: 9D 00 35     STA $3500,X
+7E/5719: E2 20        SEP #$20
+7E/571B: E2 20        SEP #$20
+7E/571D: DA           PHX
+7E/571E: 20 30 56     JSR $5630
+7E/5721: FA           PLX
+7E/5722: 9D 01 33     STA $3301,X
+7E/5725: DA           PHX
+7E/5726: 20 30 56     JSR $5630
+7E/5729: FA           PLX
+7E/572A: 29 7F        AND #$7F
+7E/572C: 69 10        ADC #$10
+7E/572E: 9D 01 34     STA $3401,X
+7E/5731: A6 1D        LDX $1D
+7E/5733: 20 5F 75     JSR $755F
+7E/5736: A6 1D        LDX $1D
+7E/5738: BD 01 3B     LDA $3B01,X
+7E/573B: C9 FE        CMP #$FE
+7E/573D: F0 05        BEQ $5744
+7E/573F: 20 8D 75     JSR $758D
+7E/5742: 38           SEC
+7E/5743: 60           RTS
+7E/5744: 18           CLC
+7E/5745: 60           RTS
+
+7E/5746:              .DW $0000, $574E, $5766, $574E
+
+7E/574E:              .DW $577F \ .DB $01
+7E/5751:              .DW $577E \ .DB $01
+7E/5754:              .DW $5784 \ .DB $01
+7E/5757:              .DW $577E \ .DB $01
+7E/575A:              .DW $5791 \ .DB $01
+7E/575D:              .DW $577E \ .DB $01
+7E/5760:              .DW $579E \ .DB $01
+7E/5763:              .DW $577E \ .DB $FE
+
+7E/5766:              .DW $57AB \ .DB $01
+7E/5769:              .DW $577E \ .DB $01
+7E/576C:              .DW $57B0 \ .DB $01
+7E/576F:              .DW $577E \ .DB $01
+7E/5772:              .DW $57BD \ .DB $01
+7E/5775:              .DW $577E \ .DB $01
+7E/5778:              .DW $57CA \ .DB $01
+7E/577B:              .DW $577E \ .DB $FE
+
+7E/577E:              .DB $00
+
+7E/577F:              .DB $01
+7E/5780:              .DB $08, $00 \ .DW $354C
+
+7E/5784:              .DB $03
+7E/5785:              .DB $00, $00 \ .DW $354E
+7E/5789:              .DB $10, $00 \ .DW $3560
+7E/578D:              .DB $08, $10 \ .DW $3562
+
+7E/5791:              .DB $03
+7E/5792:              .DB $08, $00 \ .DW $3564
+7E/5796:              .DB $08, $10 \ .DW $3566
+7E/579A:              .DB $08, $20 \ .DW $3568
+
+7E/579E:              .DB $03
+7E/579F:              .DB $08, $00 \ .DW $356A
+7E/57A3:              .DB $08, $10 \ .DW $356C
+7E/57A7:              .DB $08, $20 \ .DW $356E
+
+7E/57AB:              .DB $01
+7E/579C:              .DB $08, $00 \ .DW $754C
+
+7E/57B0:              .DB $03
+7E/57B1:              .DB $10, $00 \ .DW $754E
+7E/57B5:              .DB $08, $00 \ .DW $7560
+7E/57B9:              .DB $08, $10 \ .DW $7562
+
+7E/57BD:              .DB $03
+7E/57BE:              .DB $08, $00 \ .DW $7564
+7E/57C2:              .DB $08, $10 \ .DW $7566
+7E/57C6:              .DB $08, $20 \ .DW $7568
+
+7E/57CA:              .DB $03
+7E/57CB:              .DB $08, $00 \ .DW $756A
+7E/57CF:              .DB $08, $10 \ .DW $756C
+7E/57D3:              .DB $08, $20 \ .DW $756E
+
+7E/57D7:              .DB $40, $A8, $40, $70, $B0, $48, $68, $A8, $70, $68, $60, $A8, $80, $D0
+7E/57E5:              .DB $88, $58, $90, $A8, $98, $88, $50, $58, $70, $60, $90, $60, $10, $78
+
+; [ Magitek March ]
+
+opening_main:
+7E/57F3: 08           PHP
+7E/57F4: C2 30        REP #$30
+7E/57F6: 48           PHA
+7E/57F7: DA           PHX
+7E/57F8: 5A           PHY
+7E/57F9: 8B           PHB
+7E/57FA: 0B           PHD
+7E/57FB: 20 2F 50     JSR $502F       ; cutscene init
+7E/57FE: 20 13 58     JSR $5813       ; magitek march init
+7E/5801: 20 72 58     JSR $5872       ; magitek march main loop
+7E/5804: 20 43 50     JSR $5043       ; stop music
+7E/5807: 20 4E 50     JSR $504E       ; disable interrupts
+7E/580A: C2 30        REP #$30
+7E/580C: 2B           PLD
+7E/580D: AB           PLB
+7E/580E: 7A           PLY
+7E/580F: FA           PLX
+7E/5810: 68           PLA
+7E/5811: 28           PLP
+7E/5812: 6B           RTL
+
+; [ Magitek March Init ]
+
+open_init:
+7E/5813: 20 11 77     JSR $7711       ;
+7E/5816: 20 3C 58     JSR $583C       ; init hardware registers (magitek march)
+7E/5819: A9 FF        LDA #$FF        ; master volume = max
+7E/581B: 8F 02 13 00  STA $001302
+7E/581F: A9 10        LDA #$10        ; spc command $10 (play song)
+7E/5821: 8F 00 13 00  STA $001300
+7E/5825: A9 04        LDA #$04        ; song $04 (opening theme 3)
+7E/5827: 8F 01 13 00  STA $001301
+7E/582B: 22 04 00 C5  JSL $C50004     ; spc command
+7E/582F: 20 15 78     JSR $7815
+7E/5832: 20 4F 78     JSR $784F
+7E/5835: 20 85 74     JSR $7485
+7E/5838: 20 FF 61     JSR $61FF       ; load magitek march graphics
+7E/583B: 60           RTS
+
+; [ Init Hardware Registers (magitek march) ]
+
+open_ppu_set:
+7E/583C: 8B           PHB
+7E/583D: A9 00        LDA #$00
+7E/583F: 48           PHA
+7E/5840: AB           PLB
+7E/5841: A9 03        LDA #$03
+7E/5843: 8D 01 21     STA $2101
+7E/5846: A6 00        LDX $00
+7E/5848: 8E 02 21     STX $2102
+7E/584B: A9 07        LDA #$07
+7E/584D: 8D 05 21     STA $2105
+7E/5850: A9 78        LDA #$78
+7E/5852: 8D 07 21     STA $2107
+7E/5855: A9 7C        LDA #$7C
+7E/5857: 8D 08 21     STA $2108
+7E/585A: A9 74        LDA #$74
+7E/585C: 8D 09 21     STA $2109
+7E/585F: 8D 0A 21     STA $210A
+7E/5862: A9 22        LDA #$22
+7E/5864: 8D 0B 21     STA $210B
+7E/5867: A9 77        LDA #$77
+7E/5869: 8D 0C 21     STA $210C
+7E/586C: 7B           TDC
+7E/586D: 8D 1A 21     STA $211A
+7E/5870: AB           PLB
+7E/5871: 60           RTS
+
+; [ Magitek March Main Loop ]
+
+open_exec:
+7E/5872: 7B           TDC
+7E/5873: A5 19        LDA $19
+7E/5875: 30 18        BMI $588F
+7E/5877: 0A           ASL
+7E/5878: AA           TAX
+7E/5879: FC AD 58     JSR ($58AD,X)
+7E/587C: A5 06        LDA $06
+7E/587E: 89 80        BIT #$80
+7E/5880: D0 08        BNE $588A
+7E/5882: 20 0F 75     JSR $750F
+7E/5885: 20 FD 71     JSR $71FD
+7E/5888: 80 E8        BRA $5872
+7E/588A: A9 FF        LDA #$FF
+7E/588C: 8D 00 02     STA $0200
+7E/588F: A0 0F 00     LDY #$000F
+7E/5892: 84 15        STY $15
+7E/5894: A9 00        LDA #$00
+7E/5896: A0 A0 55     LDY #$55A0
+7E/5899: 20 DC 74     JSR $74DC
+7E/589C: A4 15        LDY $15
+7E/589E: F0 08        BEQ $58A8
+7E/58A0: 20 0F 75     JSR $750F
+7E/58A3: 20 FD 71     JSR $71FD
+7E/58A6: 80 F4        BRA $589C
+7E/58A8: 22 0C 00 EE  JSL $EE000C     ; restore mode 7 variables
+7E/58AC: 60           RTS
+
+; magitek march jump table
+open_tbl_open:
+7E/58AD:              .DW $58B5, $5A4C, $5A66, $5A70
+
+; [ Magitek March $00: Init ]
+
+7E/58B5: 20 70 5C     JSR $5C70
+7E/58B8: 20 5D 5B     JSR $5B5D
+7E/58BB: 8B           PHB
+7E/58BC: A9 00        LDA #$00
+7E/58BE: 48           PHA
+7E/58BF: AB           PLB
+7E/58C0: 22 09 00 EE  JSL $EE0009     ; save mode 7 variables
+7E/58C4: 22 03 00 EE  JSL $EE0003     ; update mode 7 variables
+7E/58C8: AB           PLB
+7E/58C9: 20 45 5C     JSR $5C45
+7E/58CC: 20 85 74     JSR $7485
+7E/58CF: A2 00 31     LDX #$3100
+7E/58D2: A0 65 74     LDY #$7465
+7E/58D5: 20 24 73     JSR $7324
+7E/58D8: A2 20 31     LDX #$3120
+7E/58DB: A0 65 74     LDY #$7465
+7E/58DE: 20 24 73     JSR $7324
+7E/58E1: A2 60 31     LDX #$3160
+7E/58E4: A0 65 74     LDY #$7465
+7E/58E7: 20 24 73     JSR $7324
+7E/58EA: A2 80 31     LDX #$3180
+7E/58ED: A0 65 74     LDY #$7465
+7E/58F0: 20 24 73     JSR $7324
+7E/58F3: A2 A0 31     LDX #$31A0
+7E/58F6: A0 65 74     LDY #$7465
+7E/58F9: 20 24 73     JSR $7324
+7E/58FC: A2 00 30     LDX #$3000
+7E/58FF: A0 65 74     LDY #$7465
+7E/5902: 20 24 73     JSR $7324
+7E/5905: A2 20 30     LDX #$3020
+7E/5908: A0 65 74     LDY #$7465
+7E/590B: 20 24 73     JSR $7324
+7E/590E: A2 40 30     LDX #$3040
+7E/5911: A0 65 74     LDY #$7465
+7E/5914: 20 24 73     JSR $7324
+7E/5917: A2 60 30     LDX #$3060
+7E/591A: A0 65 74     LDY #$7465
+7E/591D: 20 24 73     JSR $7324
+7E/5920: A2 E0 30     LDX #$30E0
+7E/5923: A0 65 74     LDY #$7465
+7E/5926: 20 24 73     JSR $7324
+7E/5929: A9 68        LDA #$68
+7E/592B: 85 39        STA $39
+7E/592D: A9 48        LDA #$48
+7E/592F: 85 3A        STA $3A
+7E/5931: A9 78        LDA #$78
+7E/5933: 85 3B        STA $3B
+7E/5935: A9 C0        LDA #$C0
+7E/5937: 85 3C        STA $3C
+7E/5939: A9 80        LDA #$80
+7E/593B: 85 3D        STA $3D
+7E/593D: A9 90        LDA #$90
+7E/593F: 85 3E        STA $3E
+7E/5941: 64 29        STZ $29
+7E/5943: 64 2A        STZ $2A
+7E/5945: A0 38 00     LDY #$0038
+7E/5948: 84 2B        STY $2B
+7E/594A: 64 37        STZ $37
+7E/594C: 64 38        STZ $38
+7E/594E: A9 00        LDA #$00
+7E/5950: A0 C0 5F     LDY #$5FC0      ; magitek armor vertical offset thread
+7E/5953: 20 DC 74     JSR $74DC
+7E/5956: 7B           TDC
+7E/5957: 20 08 5B     JSR $5B08       ; create magitek armor 0
+7E/595A: A9 01        LDA #$01
+7E/595C: 20 08 5B     JSR $5B08       ; create magitek armor 1
+7E/595F: A9 02        LDA #$02
+7E/5961: 20 08 5B     JSR $5B08       ; create magitek armor 2
+7E/5964: A2 20 31     LDX #$3120
+7E/5967: A0 90 64     LDY #$6490
+7E/596A: A9 01        LDA #$01
+7E/596C: 20 3A 73     JSR $733A
+7E/596F: A2 60 31     LDX #$3160
+7E/5972: A0 90 64     LDY #$6490
+7E/5975: A9 02        LDA #$02
+7E/5977: 20 3A 73     JSR $733A
+7E/597A: A2 80 31     LDX #$3180
+7E/597D: A0 90 64     LDY #$6490
+7E/5980: A9 04        LDA #$04
+7E/5982: 20 3A 73     JSR $733A
+7E/5985: A2 A0 31     LDX #$31A0
+7E/5988: A0 90 64     LDY #$6490      ; snow sprite palette 2 (4 colors)
+7E/598B: A9 06        LDA #$06
+7E/598D: 20 3A 73     JSR $733A
+7E/5990: A2 00 31     LDX #$3100
+7E/5993: A0 70 64     LDY #$6470      ; snow sprite palette 1
+7E/5996: A9 03        LDA #$03
+7E/5998: 20 3A 73     JSR $733A
+7E/599B: A2 20 30     LDX #$3020
+7E/599E: A0 10 64     LDY #$6410      ; snow background palette 1
+7E/59A1: A9 02        LDA #$02
+7E/59A3: 20 3A 73     JSR $733A
+7E/59A6: A2 40 30     LDX #$3040
+7E/59A9: A0 30 64     LDY #$6430      ; snow background palette 2
+7E/59AC: A9 02        LDA #$02
+7E/59AE: 20 3A 73     JSR $733A
+7E/59B1: A2 60 30     LDX #$3060
+7E/59B4: A0 50 64     LDY #$6450      ; snow background palette 3
+7E/59B7: A9 02        LDA #$02
+7E/59B9: 20 3A 73     JSR $733A
+7E/59BC: A2 E0 30     LDX #$30E0
+7E/59BF: A0 43 7C     LDY #$7C43      ; narshe palette (lights on)
+7E/59C2: A9 04        LDA #$04
+7E/59C4: 20 3A 73     JSR $733A
+7E/59C7: A9 00        LDA #$00
+7E/59C9: A0 27 5F     LDY #$5F27
+7E/59CC: 20 DC 74     JSR $74DC
+7E/59CF: A9 00        LDA #$00
+7E/59D1: A0 ED 5A     LDY #$5AED
+7E/59D4: 20 DC 74     JSR $74DC
+7E/59D7: A9 00        LDA #$00
+7E/59D9: A0 92 5A     LDY #$5A92
+7E/59DC: 20 DC 74     JSR $74DC
+7E/59DF: 7B           TDC
+7E/59E0: 9D 01 39     STA $3901,X
+7E/59E3: A9 01        LDA #$01
+7E/59E5: 9D 00 36     STA $3600,X
+7E/59E8: A9 5A        LDA #$5A
+7E/59EA: 9D 00 39     STA $3900,X
+7E/59ED: C2 20        REP #$20
+7E/59EF: A9 A0 FF     LDA #$FFA0
+7E/59F2: 9D 00 38     STA $3800,X
+7E/59F5: E2 20        SEP #$20
+7E/59F7: A9 00        LDA #$00
+7E/59F9: A0 92 5A     LDY #$5A92
+7E/59FC: 20 DC 74     JSR $74DC
+7E/59FF: A9 01        LDA #$01
+7E/5A01: 9D 01 39     STA $3901,X
+7E/5A04: A9 0A        LDA #$0A
+7E/5A06: 9D 00 36     STA $3600,X
+7E/5A09: A9 28        LDA #$28
+7E/5A0B: 9D 00 39     STA $3900,X
+7E/5A0E: C2 20        REP #$20
+7E/5A10: A9 60 FF     LDA #$FF60
+7E/5A13: 9D 00 38     STA $3800,X
+7E/5A16: E2 20        SEP #$20
+7E/5A18: A9 00        LDA #$00
+7E/5A1A: A0 92 5A     LDY #$5A92
+7E/5A1D: 20 DC 74     JSR $74DC
+7E/5A20: A9 02        LDA #$02
+7E/5A22: 9D 01 39     STA $3901,X
+7E/5A25: A9 07        LDA #$07
+7E/5A27: 9D 00 36     STA $3600,X
+7E/5A2A: A9 2D        LDA #$2D
+7E/5A2C: 9D 00 39     STA $3900,X
+7E/5A2F: C2 20        REP #$20
+7E/5A31: A9 80 FF     LDA #$FF80
+7E/5A34: 9D 00 38     STA $3800,X
+7E/5A37: E2 20        SEP #$20
+7E/5A39: E6 19        INC $19
+7E/5A3B: A9 01        LDA #$01
+7E/5A3D: 85 32        STA $32
+7E/5A3F: 20 FD 71     JSR $71FD
+7E/5A42: A0 CA 00     LDY #$00CA
+7E/5A45: 84 15        STY $15
+7E/5A47: A9 0F        LDA #$0F
+7E/5A49: 85 32        STA $32
+7E/5A4B: 60           RTS
+
+; [ Magitek March $01:  ]
+
+7E/5A4C: A4 15        LDY $15
+7E/5A4E: D0 12        BNE $5A62
+7E/5A50: E6 19        INC $19
+7E/5A52: A0 E4 0C     LDY #$0CE4
+7E/5A55: 84 15        STY $15
+7E/5A57: A9 00        LDA #$00
+7E/5A59: A0 E2 5C     LDY #$5CE2
+7E/5A5C: 20 DC 74     JSR $74DC
+7E/5A5F: 20 BD 5C     JSR $5CBD
+7E/5A62: 20 79 5A     JSR $5A79
+7E/5A65: 60           RTS
+
+; [ Magitek March $02:  ]
+
+7E/5A66: A4 15        LDY $15
+7E/5A68: D0 02        BNE $5A6C
+7E/5A6A: E6 19        INC $19
+7E/5A6C: 20 79 5A     JSR $5A79
+7E/5A6F: 60           RTS
+
+; [ Magitek March $03:  ]
+
+7E/5A70: A9 FF        LDA #$FF
+7E/5A72: 85 19        STA $19
+7E/5A74: 7B           TDC
+7E/5A75: 8D 00 02     STA $0200
+7E/5A78: 60           RTS
+
+; [  ]
+
+open_m7xy_set_local:
+7E/5A79: A5 3F        LDA $3F
+7E/5A7B: 8F 1F 21 00  STA $00211F
+7E/5A7F: A5 40        LDA $40
+7E/5A81: 8F 1F 21 00  STA $00211F
+7E/5A85: A5 41        LDA $41
+7E/5A87: 8F 20 21 00  STA $002120
+7E/5A8B: A5 42        LDA $42
+7E/5A8D: 8F 20 21 00  STA $002120
+7E/5A91: 60           RTS
+
+; [  ]
+
+armor_move_task:
+7E/5A92: AA           TAX
+7E/5A93: 7C 96 5A     JMP ($5A96,X)
+
+7E/5A96:              .DW $5A9C, $5AAF, $5AC6
+
+7E/5A9C: A6 1D        LDX $1D
+7E/5A9E: FE 00 3A     INC $3A00,X
+7E/5AA1: 7B           TDC
+7E/5AA2: BD 01 39     LDA $3901,X
+7E/5AA5: A8           TAY
+7E/5AA6: B9 3C 00     LDA $003C,Y
+7E/5AA9: 9D 01 34     STA $3401,X
+7E/5AAC: 9E 00 34     STZ $3400,X
+7E/5AAF: A6 1D        LDX $1D
+7E/5AB1: BD 00 36     LDA $3600,X
+7E/5AB4: D0 0B        BNE $5AC1
+7E/5AB6: FE 00 3A     INC $3A00,X
+7E/5AB9: BD 00 39     LDA $3900,X
+7E/5ABC: 9D 00 36     STA $3600,X
+7E/5ABF: 38           SEC
+7E/5AC0: 60           RTS
+7E/5AC1: DE 00 36     DEC $3600,X
+7E/5AC4: 38           SEC
+7E/5AC5: 60           RTS
+
+7E/5AC6: A6 1D        LDX $1D
+7E/5AC8: BD 00 36     LDA $3600,X
+7E/5ACB: F0 1E        BEQ $5AEB
+7E/5ACD: C2 20        REP #$20
+7E/5ACF: BD 00 34     LDA $3400,X
+7E/5AD2: 18           CLC
+7E/5AD3: 7D 00 38     ADC $3800,X
+7E/5AD6: 9D 00 34     STA $3400,X
+7E/5AD9: E2 20        SEP #$20
+7E/5ADB: 7B           TDC
+7E/5ADC: BD 01 39     LDA $3901,X
+7E/5ADF: A8           TAY
+7E/5AE0: BD 01 34     LDA $3401,X
+7E/5AE3: 99 3C 00     STA $003C,Y
+7E/5AE6: DE 00 36     DEC $3600,X
+7E/5AE9: 38           SEC
+7E/5AEA: 60           RTS
+7E/5AEB: 18           CLC
+7E/5AEC: 60           RTS
+
+; [  ]
+
+scroll_task_open:
+7E/5AED: A5 18        LDA $18
+7E/5AEF: 29 03        AND #$03
+7E/5AF1: D0 08        BNE $5AFB
+7E/5AF3: C2 20        REP #$20
+7E/5AF5: C6 41        DEC $41
+7E/5AF7: C6 27        DEC $27
+7E/5AF9: E2 20        SEP #$20
+7E/5AFB: A5 18        LDA $18
+7E/5AFD: 29 3F        AND #$3F
+7E/5AFF: D0 05        BNE $5B06
+7E/5B01: A4 2B        LDY $2B
+7E/5B03: C8           INY
+7E/5B04: 84 2B        STY $2B
+7E/5B06: 38           SEC
+7E/5B07: 60           RTS
+
+; [ Create Magitek Armor ]
+
+; A: magitek armor index
+
+warmor_make:
+7E/5B08: 85 F4        STA $F4
+7E/5B0A: 0A           ASL
+7E/5B0B: 0A           ASL
+7E/5B0C: 0A           ASL
+7E/5B0D: 85 F3        STA $F3
+7E/5B0F: A4 00        LDY $00
+7E/5B11: 5A           PHY
+7E/5B12: A9 02        LDA #$02
+7E/5B14: A0 7E 5F     LDY #$5F7E      ; magitek armor thread
+7E/5B17: 20 DC 74     JSR $74DC
+7E/5B1A: A5 F4        LDA $F4
+7E/5B1C: 9D 00 39     STA $3900,X
+7E/5B1F: A5 F3        LDA $F3
+7E/5B21: 9D 01 39     STA $3901,X
+7E/5B24: 7A           PLY
+7E/5B25: C2 20        REP #$20
+7E/5B27: B9 45 5B     LDA $5B45,Y
+7E/5B2A: 9D 00 35     STA $3500,X
+7E/5B2D: E2 20        SEP #$20
+7E/5B2F: C8           INY
+7E/5B30: C8           INY
+7E/5B31: B9 45 5B     LDA $5B45,Y
+7E/5B34: 9D 01 37     STA $3701,X
+7E/5B37: C8           INY
+7E/5B38: B9 45 5B     LDA $5B45,Y
+7E/5B3B: 9D 01 38     STA $3801,X
+7E/5B3E: C8           INY             ; next sprite
+7E/5B3F: C0 18 00     CPY #$0018
+7E/5B42: D0 CD        BNE $5B11
+7E/5B44: 60           RTS
+
+; pointer to each animated sprite of magitek armor
+7E/5B45:              .DW $6031 \ .DB $04, $F8
+7E/5B49:              .DW $6054 \ .DB $00, $00
+7E/5B4D:              .DW $6121 \ .DB $FD, $E0
+7E/5B51:              .DW $6190 \ .DB $FB, $E0
+7E/5B55:              .DW $607F \ .DB $04, $08
+7E/5B59:              .DW $60D0 \ .DB $04, $08
+
+; [  ]
+
+open_dma_set:
+7E/5B5D: 8B           PHB
+7E/5B5E: A9 00        LDA #$00
+7E/5B60: 48           PHA
+7E/5B61: AB           PLB
+7E/5B62: A9 17        LDA #$17
+7E/5B64: 8D 2C 21     STA $212C
+7E/5B67: A9 02        LDA #$02
+7E/5B69: 8D 2D 21     STA $212D
+7E/5B6C: A9 E0        LDA #$E0
+7E/5B6E: 8D 32 21     STA $2132
+7E/5B71: 9C 20 43     STZ $4320
+7E/5B74: A9 32        LDA #$32
+7E/5B76: 8D 21 43     STA $4321
+7E/5B79: A0 23 5C     LDY #$5C23
+7E/5B7C: 8C 22 43     STY $4322
+7E/5B7F: A9 7E        LDA #$7E
+7E/5B81: 8D 24 43     STA $4324
+7E/5B84: 8D 27 43     STA $4327
+7E/5B87: 9C 30 43     STZ $4330
+7E/5B8A: A9 05        LDA #$05
+7E/5B8C: 8D 31 43     STA $4331
+7E/5B8F: A0 40 5C     LDY #$5C40
+7E/5B92: 8C 32 43     STY $4332
+7E/5B95: A9 7E        LDA #$7E
+7E/5B97: 8D 34 43     STA $4334
+7E/5B9A: 8D 37 43     STA $4337
+7E/5B9D: A9 01        LDA #$01
+7E/5B9F: 8D 40 43     STA $4340
+7E/5BA2: A9 30        LDA #$30
+7E/5BA4: 8D 41 43     STA $4341
+7E/5BA7: A0 0E 5C     LDY #$5C0E
+7E/5BAA: 8C 42 43     STY $4342
+7E/5BAD: A9 7E        LDA #$7E
+7E/5BAF: 8D 44 43     STA $4344
+7E/5BB2: 8D 47 43     STA $4347
+7E/5BB5: 8D 54 43     STA $4354
+7E/5BB8: 8D 57 43     STA $4357
+7E/5BBB: A9 02        LDA #$02
+7E/5BBD: 8D 50 43     STA $4350
+7E/5BC0: A9 11        LDA #$11
+7E/5BC2: 8D 51 43     STA $4351
+7E/5BC5: A0 01 5C     LDY #$5C01
+7E/5BC8: 8C 52 43     STY $4352
+7E/5BCB: A9 43        LDA #$43
+7E/5BCD: 8D 60 43     STA $4360
+7E/5BD0: A9 1B        LDA #$1B
+7E/5BD2: 8D 61 43     STA $4361
+7E/5BD5: A0 15 5C     LDY #$5C15
+7E/5BD8: 8C 62 43     STY $4362
+7E/5BDB: A9 7E        LDA #$7E
+7E/5BDD: 8D 64 43     STA $4364
+7E/5BE0: 8D 67 43     STA $4367
+7E/5BE3: A9 43        LDA #$43
+7E/5BE5: 8D 70 43     STA $4370
+7E/5BE8: A9 1D        LDA #$1D
+7E/5BEA: 8D 71 43     STA $4371
+7E/5BED: A0 1C 5C     LDY #$5C1C
+7E/5BF0: 8C 72 43     STY $4372
+7E/5BF3: A9 7E        LDA #$7E
+7E/5BF5: 8D 74 43     STA $4374
+7E/5BF8: 8D 77 43     STA $4377
+7E/5BFB: A9 FC        LDA #$FC
+7E/5BFD: 04 31        TSB $31
+7E/5BFF: AB           PLB
+7E/5C00: 60           RTS
+
+7E/5C01:              .DB $27, $00, $00
+7E/5C04:              .DB $10, $00, $00
+7E/5C07:              .DB $10, $00, $00
+7E/5C0A:              .DB $10, $00, $00
+7E/5C0D:              .DB $00
+
+7E/5C0E:              .DB $54, $82, $04
+7E/5C11:              .DB $01, $80, $81
+7E/5C14:              .DB $00
+
+7E/5C15:              .DB $E4 \ .DW $3CA0
+7E/5C18:              .DB $FB \ .DW $3E30
+7E/5C1B:              .DB $00
+
+7E/5C1C:              .DB $E4 \ .DW $4020
+7E/5C1F:              .DB $FB \ .DW $41B0
+7E/5C22:              .DB $00
+
+7E/5C23:              .DB $54, $E0
+7E/5C25:              .DB $01, $ED
+7E/5C27:              .DB $01, $EB
+7E/5C29:              .DB $01, $EA
+7E/5C2B:              .DB $02, $E9
+7E/5C2D:              .DB $03, $E8
+7E/5C2F:              .DB $04, $E7
+7E/5C31:              .DB $05, $E6
+7E/5C33:              .DB $06, $E5
+7E/5C35:              .DB $07, $E4
+7E/5C37:              .DB $08, $E3
+7E/5C39:              .DB $0C, $E2
+7E/5C3B:              .DB $0F, $E1
+7E/5C3D:              .DB $1E, $E0
+7E/5C3F:              .DB $00
+
+7E/5C40:              .DB $54, $09
+7E/5C42:              .DB $01, $07
+7E/5C44:              .DB $00
+
+; [  ]
+
+m7data_marge:
+7E/5C45: 7B           TDC
+7E/5C46: AA           TAX
+7E/5C47: A8           TAY
+7E/5C48: C2 20        REP #$20
+7E/5C4A: BD 00 03     LDA $0300,X
+7E/5C4D: 99 00 3D     STA $3D00,Y
+7E/5C50: BD 80 06     LDA $0680,X
+7E/5C53: 99 80 40     STA $4080,Y
+7E/5C56: C8           INY
+7E/5C57: C8           INY
+7E/5C58: BD C0 04     LDA $04C0,X
+7E/5C5B: 99 00 3D     STA $3D00,Y
+7E/5C5E: BD 40 08     LDA $0840,X
+7E/5C61: 99 80 40     STA $4080,Y
+7E/5C64: C8           INY
+7E/5C65: C8           INY
+7E/5C66: E8           INX
+7E/5C67: E8           INX
+7E/5C68: E0 C0 01     CPX #$01C0
+7E/5C6B: D0 DD        BNE $5C4A
+7E/5C6D: E2 20        SEP #$20
+7E/5C6F: 60           RTS
+
+; [  ]
+
+open_mode7_init:
+7E/5C70: A0 00 01     LDY #$0100
+7E/5C73: 84 3F        STY $3F
+7E/5C75: A0 80 00     LDY #$0080
+7E/5C78: 84 41        STY $41
+7E/5C7A: 84 25        STY $25
+7E/5C7C: 7B           TDC
+7E/5C7D: A8           TAY
+7E/5C7E: 84 27        STY $27
+7E/5C80: 64 72        STZ $72
+7E/5C82: 64 73        STZ $73
+7E/5C84: 64 74        STZ $74
+7E/5C86: A0 E0 00     LDY #$00E0
+7E/5C89: 84 87        STY $87
+7E/5C8B: A0 00 40     LDY #$4000
+7E/5C8E: 84 8B        STY $8B
+7E/5C90: A0 00 00     LDY #$0000
+7E/5C93: 84 8D        STY $8D
+7E/5C95: A0 FF FF     LDY #$FFFF
+7E/5C98: 84 8F        STY $8F
+7E/5C9A: 20 B1 5C     JSR $5CB1
+7E/5C9D: A0 40 74     LDY #$7440
+7E/5CA0: 84 10        STY $10
+7E/5CA2: A0 00 44     LDY #$4400
+7E/5CA5: 84 12        STY $12
+7E/5CA7: A9 7E        LDA #$7E
+7E/5CA9: 85 14        STA $14
+7E/5CAB: A0 80 02     LDY #$0280
+7E/5CAE: 84 0E        STY $0E
+7E/5CB0: 60           RTS
+7E/5CB1: 7B           TDC
+7E/5CB2: AA           TAX
+7E/5CB3: 9E 00 44     STZ $4400,X
+7E/5CB6: E8           INX
+7E/5CB7: E0 80 02     CPX #$0280
+7E/5CBA: D0 F7        BNE $5CB3
+7E/5CBC: 60           RTS
+
+; [ Create Narshe Blinking Lights Thread ]
+
+town_flash:
+7E/5CBD: A9 00        LDA #$00
+7E/5CBF: A0 C6 5C     LDY #$5CC6      ; narshe blinking lights thread
+7E/5CC2: 20 DC 74     JSR $74DC
+7E/5CC5: 60           RTS
+
+; [ Narshe Blinking Lights Thread ]
+
+town_flash_task:
+7E/5CC6: A5 18        LDA $18         ; frame counter
+7E/5CC8: 29 01        AND #$01
+7E/5CCA: D0 0B        BNE $5CD7
+7E/5CCC: A2 E0 30     LDX #$30E0
+7E/5CCF: A0 43 7C     LDY #$7C43      ; narshe palette (lights on)
+7E/5CD2: 20 24 73     JSR $7324
+7E/5CD5: 80 09        BRA $5CE0
+7E/5CD7: A2 E0 30     LDX #$30E0
+7E/5CDA: A0 98 64     LDY #$6498      ; narshe palette (lights off)
+7E/5CDD: 20 24 73     JSR $7324
+7E/5CE0: 38           SEC
+7E/5CE1: 60           RTS
+
+staff_task:
+7E/5CE2: AA           TAX
+7E/5CE3: 7C E6 5C     JMP ($5CE6,X)
+
+7E/5CE6:              .DW $5CEA, $5CFC
+
+7E/5CEA: A6 1D        LDX $1D
+7E/5CEC: FE 00 3A     INC $3A00,X
+7E/5CEF: C2 20        REP #$20
+7E/5CF1: A9 47 5D     LDA #$5D47
+7E/5CF4: 9D 00 35     STA $3500,X
+7E/5CF7: E2 20        SEP #$20
+7E/5CF9: 20 5F 75     JSR $755F
+7E/5CFC: A6 1D        LDX $1D
+7E/5CFE: BD 01 3B     LDA $3B01,X
+7E/5D01: C9 01        CMP #$01
+7E/5D03: D0 0B        BNE $5D10
+7E/5D05: A2 00 30     LDX #$3000
+7E/5D08: A0 00 64     LDY #$6400      ; magitek march font palette
+7E/5D0B: A9 01        LDA #$01
+7E/5D0D: 20 3A 73     JSR $733A
+7E/5D10: A6 1D        LDX $1D
+7E/5D12: BD 01 3B     LDA $3B01,X
+7E/5D15: C9 20        CMP #$20
+7E/5D17: D0 0B        BNE $5D24
+7E/5D19: A2 00 30     LDX #$3000
+7E/5D1C: A0 65 74     LDY #$7465
+7E/5D1F: A9 01        LDA #$01
+7E/5D21: 20 3A 73     JSR $733A
+7E/5D24: A6 1D        LDX $1D
+7E/5D26: BD 01 3B     LDA $3B01,X
+7E/5D29: C9 FE        CMP #$FE
+7E/5D2B: F0 18        BEQ $5D45
+7E/5D2D: 20 93 75     JSR $7593
+7E/5D30: E2 10        SEP #$10
+7E/5D32: BD 00 3B     LDA $3B00,X
+7E/5D35: A8           TAY
+7E/5D36: C2 20        REP #$20
+7E/5D38: B1 EB        LDA ($EB),Y
+7E/5D3A: 85 E7        STA $E7
+7E/5D3C: C2 10        REP #$10
+7E/5D3E: E2 20        SEP #$20
+7E/5D40: 20 8B 5E     JSR $5E8B
+7E/5D43: 38           SEC
+7E/5D44: 60           RTS
+7E/5D45: 18           CLC
+7E/5D46: 60           RTS
+
+; pointers to opening credits text data
+7E/5D47:              .DW $6598 \ .DB $01
+7E/5D4A:              .DW $65A5 \ .DB $8B
+7E/5D4D:              .DW $5E19 \ .DB $01
+7E/5D50:              .DW $65BC \ .DB $01
+7E/5D53:              .DW $65C9 \ .DB $8B
+7E/5D56:              .DW $5E19 \ .DB $01
+7E/5D59:              .DW $65ED \ .DB $01
+7E/5D5C:              .DW $6601 \ .DB $8B
+7E/5D5F:              .DW $5E19 \ .DB $01
+7E/5D62:              .DW $6621 \ .DB $01
+7E/5D65:              .DW $6636 \ .DB $8B
+7E/5D68:              .DW $5E19 \ .DB $01
+7E/5D6B:              .DW $6621 \ .DB $01
+7E/5D6E:              .DW $665D \ .DB $8B
+7E/5D71:              .DW $5E19 \ .DB $01
+7E/5D74:              .DW $667E \ .DB $01
+7E/5D77:              .DW $6688 \ .DB $8B
+7E/5D7A:              .DW $5E19 \ .DB $01
+7E/5D7D:              .DW $669A \ .DB $01
+7E/5D80:              .DW $66AD \ .DB $8B
+7E/5D83:              .DW $5E19 \ .DB $01
+7E/5D86:              .DW $66C1 \ .DB $01
+7E/5D89:              .DW $66D4 \ .DB $8B
+7E/5D8C:              .DW $5E19 \ .DB $01
+7E/5D8F:              .DW $66F7 \ .DB $01
+7E/5D92:              .DW $6709 \ .DB $8B
+7E/5D95:              .DW $5E19 \ .DB $01
+7E/5D98:              .DW $66F7 \ .DB $01
+7E/5D9B:              .DW $672E \ .DB $8B
+7E/5D9E:              .DW $5E19 \ .DB $01
+7E/5DA1:              .DW $6754 \ .DB $01
+7E/5DA4:              .DW $6766 \ .DB $8B
+7E/5DA7:              .DW $5E19 \ .DB $01
+7E/5DAA:              .DW $678D \ .DB $01
+7E/5DAD:              .DW $67A3 \ .DB $8B
+7E/5DB0:              .DW $5E19 \ .DB $01
+7E/5DB3:              .DW $67C4 \ .DB $01
+7E/5DB6:              .DW $67DA \ .DB $8B
+7E/5DB9:              .DW $5E19 \ .DB $01
+7E/5DBC:              .DW $67F0 \ .DB $01
+7E/5DBF:              .DW $6805 \ .DB $8B
+7E/5DC2:              .DW $5E19 \ .DB $01
+7E/5DC5:              .DW $6815 \ .DB $01
+7E/5DC8:              .DW $6831 \ .DB $8B
+7E/5DCB:              .DW $5E19 \ .DB $01
+7E/5DCE:              .DW $6846 \ .DB $01
+7E/5DD1:              .DW $6861 \ .DB $8B
+7E/5DD4:              .DW $5E19 \ .DB $01
+7E/5DD7:              .DW $6846 \ .DB $01
+7E/5DDA:              .DW $6894 \ .DB $8B
+7E/5DDD:              .DW $5E19 \ .DB $01
+7E/5DE0:              .DW $6846 \ .DB $01
+7E/5DE3:              .DW $68CA \ .DB $8B
+7E/5DE6:              .DW $5E19 \ .DB $01
+7E/5DE9:              .DW $68F5 \ .DB $01
+7E/5DEC:              .DW $6912 \ .DB $8B
+7E/5DEF:              .DW $5E19 \ .DB $01
+7E/5DF2:              .DW $6925 \ .DB $01
+7E/5DF5:              .DW $6941 \ .DB $8B
+7E/5DF8:              .DW $5E19 \ .DB $01
+7E/5DFB:              .DW $6955 \ .DB $01
+7E/5DFE:              .DW $6968 \ .DB $8B
+7E/5E01:              .DW $5E19 \ .DB $01
+7E/5E04:              .DW $697A \ .DB $01
+7E/5E07:              .DW $698D \ .DB $8B
+7E/5E0A:              .DW $5E19 \ .DB $01
+7E/5E0D:              .DW $69A5 \ .DB $01
+7E/5E10:              .DW $69B4 \ .DB $8B
+7E/5E13:              .DW $5E19 \ .DB $01
+7E/5E16:              .DW $5E19 \ .DB $FE
+
+; empty lines for opening credits text (clears tile data before loading the next string)
+7E/5E19:              .DW $4446
+7E/5E1B:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01
+7E/5E2B:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $FE
+7E/5E37:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01
+7E/5E47:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $FE
+7E/5E53:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01
+7E/5E63:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $FE
+7E/5E6F:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01
+7E/5E7F:              .DB $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $01, $00
+
+7E/5E8B: A6 00        LDX $00
+7E/5E8D: 9B           TXY
+7E/5E8E: C2 20        REP #$20
+7E/5E90: B2 E7        LDA ($E7)
+7E/5E92: 85 EB        STA $EB
+7E/5E94: E6 E7        INC $E7
+7E/5E96: E6 E7        INC $E7
+7E/5E98: E2 20        SEP #$20
+7E/5E9A: B1 E7        LDA ($E7),Y
+7E/5E9C: 85 43        STA $43
+7E/5E9E: C8           INY
+7E/5E9F: 7B           TDC
+7E/5EA0: B1 E7        LDA ($E7),Y
+7E/5EA2: C8           INY
+7E/5EA3: 20 DF 5E     JSR $5EDF
+7E/5EA6: B1 E7        LDA ($E7),Y
+7E/5EA8: F0 17        BEQ $5EC1
+7E/5EAA: C9 FE        CMP #$FE
+7E/5EAC: F0 14        BEQ $5EC2
+7E/5EAE: C9 FF        CMP #$FF
+7E/5EB0: F0 19        BEQ $5ECB
+7E/5EB2: 5A           PHY
+7E/5EB3: 9B           TXY
+7E/5EB4: 91 EB        STA ($EB),Y
+7E/5EB6: E8           INX
+7E/5EB7: 9B           TXY
+7E/5EB8: A5 43        LDA $43
+7E/5EBA: 91 EB        STA ($EB),Y
+7E/5EBC: E8           INX
+7E/5EBD: 7A           PLY
+7E/5EBE: C8           INY
+7E/5EBF: 80 E5        BRA $5EA6
+7E/5EC1: 60           RTS
+7E/5EC2: C2 21        REP #$21
+7E/5EC4: A9 80 00     LDA #$0080
+7E/5EC7: 85 E0        STA $E0
+7E/5EC9: 80 07        BRA $5ED2
+7E/5ECB: C2 21        REP #$21
+7E/5ECD: A9 40 00     LDA #$0040
+7E/5ED0: 85 E0        STA $E0
+7E/5ED2: A5 EB        LDA $EB
+7E/5ED4: 65 E0        ADC $E0
+7E/5ED6: 85 EB        STA $EB
+7E/5ED8: E2 20        SEP #$20
+7E/5EDA: 7B           TDC
+7E/5EDB: AA           TAX
+7E/5EDC: C8           INY
+7E/5EDD: 80 C7        BRA $5EA6
+7E/5EDF: DA           PHX
+7E/5EE0: 5A           PHY
+7E/5EE1: 0A           ASL
+7E/5EE2: 0A           ASL
+7E/5EE3: AA           TAX
+7E/5EE4: BD 07 5F     LDA $5F07,X
+7E/5EE7: 49 FF        EOR #$FF
+7E/5EE9: 8D 02 5C     STA $5C02
+7E/5EEC: BD 08 5F     LDA $5F08,X
+7E/5EEF: 49 FF        EOR #$FF
+7E/5EF1: 8D 05 5C     STA $5C05
+7E/5EF4: BD 09 5F     LDA $5F09,X
+7E/5EF7: 49 FF        EOR #$FF
+7E/5EF9: 8D 08 5C     STA $5C08
+7E/5EFC: BD 0A 5F     LDA $5F0A,X
+7E/5EFF: 49 FF        EOR #$FF
+7E/5F01: 8D 0B 5C     STA $5C0B
+7E/5F04: 7A           PLY
+7E/5F05: FA           PLX
+7E/5F06: 60           RTS
+
+7E/5F07:              .DB $00, $00, $00, $00
+7E/5F0B:              .DB $00, $00, $04, $00
+7E/5F0F:              .DB $04, $00, $00, $00
+7E/5F13:              .DB $00, $04, $00, $00
+7E/5F17:              .DB $00, $04, $04, $00
+7E/5F1B:              .DB $04, $04, $00, $00
+7E/5F1F:              .DB $04, $00, $04, $00
+7E/5F23:              .DB $00, $04, $00, $04
+
+oyuki_start:
+7E/5F27: A5 1F        LDA $1F
+7E/5F29: C9 77        CMP #$77
+7E/5F2B: B0 3F        BCS $5F6C
+7E/5F2D: A9 40        LDA #$40
+7E/5F2F: 14 33        TRB $33
+7E/5F31: A9 00        LDA #$00
+7E/5F33: A0 DB 76     LDY #$76DB
+7E/5F36: 20 DC 74     JSR $74DC
+7E/5F39: 7B           TDC
+7E/5F3A: A5 18        LDA $18
+7E/5F3C: 29 07        AND #$07
+7E/5F3E: 0A           ASL
+7E/5F3F: A8           TAY
+7E/5F40: C2 20        REP #$20
+7E/5F42: B9 6E 5F     LDA $5F6E,Y     ; snowflake animation pointers
+7E/5F45: 9D 00 35     STA $3500,X
+7E/5F48: E2 20        SEP #$20
+7E/5F4A: DA           PHX
+7E/5F4B: 20 30 56     JSR $5630
+7E/5F4E: FA           PLX
+7E/5F4F: 9D 01 33     STA $3301,X
+7E/5F52: 29 0F        AND #$0F
+7E/5F54: 1A           INC
+7E/5F55: 9D 01 38     STA $3801,X
+7E/5F58: DA           PHX
+7E/5F59: 20 30 56     JSR $5630
+7E/5F5C: FA           PLX
+7E/5F5D: 9D 01 34     STA $3401,X
+7E/5F60: 9D 00 38     STA $3800,X
+7E/5F63: 29 03        AND #$03
+7E/5F65: 1A           INC
+7E/5F66: 9D 01 37     STA $3701,X
+7E/5F69: 9D 00 37     STA $3700,X
+7E/5F6C: 38           SEC
+7E/5F6D: 60           RTS
+
+; snowflake animation pointers
+7E/5F6E:              .DW $63B4, $63B7, $63BA, $63BD, $63C0, $63C3, $63C6, $63BA
+
+; [ Magitek Armor Thread ]
+
+armor_task
+7E/5F7E: AA           TAX
+7E/5F7F: 7C 82 5F     JMP ($5F82,X)
+
+7E/5F82:              .DW $5F86, $5F98
+
+7E/5F86: A6 1D        LDX $1D
+7E/5F88: FE 00 3A     INC $3A00,X     ; increment thread state
+7E/5F8B: 20 5F 75     JSR $755F       ;
+7E/5F8E: BD 01 39     LDA $3901,X     ;
+7E/5F91: 18           CLC
+7E/5F92: 7D 01 3B     ADC $3B01,X
+7E/5F95: 9D 01 3B     STA $3B01,X
+7E/5F98: A6 1D        LDX $1D
+7E/5F9A: 7B           TDC
+7E/5F9B: BD 00 39     LDA $3900,X
+7E/5F9E: A8           TAY
+7E/5F9F: A5 37        LDA $37
+7E/5FA1: 18           CLC
+7E/5FA2: 7D 01 37     ADC $3701,X
+7E/5FA5: BB           TYX
+7E/5FA6: 75 39        ADC $39,X
+7E/5FA8: A6 1D        LDX $1D
+7E/5FAA: 9D 01 33     STA $3301,X
+7E/5FAD: A5 38        LDA $38         ; y-offset
+7E/5FAF: 18           CLC
+7E/5FB0: 7D 01 38     ADC $3801,X     ; y-velocity
+7E/5FB3: BB           TYX
+7E/5FB4: 75 3C        ADC $3C,X       ; magitek armor y-position
+7E/5FB6: A6 1D        LDX $1D
+7E/5FB8: 9D 01 34     STA $3401,X     ; y-position
+7E/5FBB: 20 8D 75     JSR $758D
+7E/5FBE: 38           SEC
+7E/5FBF: 60           RTS
+
+; [ Magitek Armor Vertical Offset Thread ]
+
+WActrl_task:
+7E/5FC0: AA           TAX
+7E/5FC1: 7C C4 5F     JMP ($5FC4,X)
+
+7E/5FC4:              .DW $5FC8, $5FDF
+
+7E/5FC8: A6 1D        LDX $1D
+7E/5FCA: FE 00 3A     INC $3A00,X     ; increment thread state
+7E/5FCD: C2 20        REP #$20
+7E/5FCF: A9 27 60     LDA #$6027
+7E/5FD2: 9D 00 35     STA $3500,X     ; pointer to data below
+7E/5FD5: E2 20        SEP #$20
+7E/5FD7: A9 08        LDA #$08
+7E/5FD9: 9D 01 3B     STA $3B01,X
+7E/5FDC: 9E 00 3B     STZ $3B00,X
+7E/5FDF: A6 1D        LDX $1D
+7E/5FE1: 20 EF 5F     JSR $5FEF
+7E/5FE4: 7B           TDC
+7E/5FE5: BD 00 3B     LDA $3B00,X
+7E/5FE8: A8           TAY
+7E/5FE9: B1 EB        LDA ($EB),Y
+7E/5FEB: 85 38        STA $38
+7E/5FED: 38           SEC
+7E/5FEE: 60           RTS
+
+updown_set:
+7E/5FEF: C2 20        REP #$20
+7E/5FF1: BD 00 35     LDA $3500,X
+7E/5FF4: 85 EB        STA $EB
+7E/5FF6: E2 20        SEP #$20
+7E/5FF8: BD 01 3B     LDA $3B01,X
+7E/5FFB: C9 FF        CMP #$FF
+7E/5FFD: D0 08        BNE $6007
+7E/5FFF: 9E 00 3B     STZ $3B00,X
+7E/6002: 20 1B 60     JSR $601B
+7E/6005: 80 F1        BRA $5FF8
+7E/6007: BD 01 3B     LDA $3B01,X
+7E/600A: D0 0B        BNE $6017
+7E/600C: FE 00 3B     INC $3B00,X
+7E/600F: FE 00 3B     INC $3B00,X
+7E/6012: 20 1B 60     JSR $601B
+7E/6015: 80 E1        BRA $5FF8
+7E/6017: DE 01 3B     DEC $3B01,X
+7E/601A: 60           RTS
+
+anm_timeget_local:
+7E/601B: 7B           TDC
+7E/601C: BD 00 3B     LDA $3B00,X
+7E/601F: A8           TAY
+7E/6020: C8           INY
+7E/6021: B1 EB        LDA ($EB),Y
+7E/6023: 9D 01 3B     STA $3B01,X
+7E/6026: 60           RTS
+
+;
+7E/6027:              .DB $01, $04, $02, $08, $01, $04, $00, $04, $00, $FF
+
+; pointers to magitek armor sprite animation data (pelvis)
+7E/6031:              .DW $6040 \ .DB $04
+7E/6034:              .DW $6045 \ .DB $10
+7E/6037:              .DW $604A \ .DB $04
+7E/603A:              .DW $604F \ .DB $10
+7E/603D:              .DW $604A \ .DB $FF
+
+; pointers to magitek armor sprite animation data (pelvis)
+7E/6040:              .DB $01
+7E/6041:              .DB $90, $27 \ .DW $3084
+
+7E/6045:              .DB $01
+7E/6046:              .DB $90, $26 \ .DW $3084
+
+7E/604A:              .DB $01
+7E/604B:              .DB $90, $27 \ .DW $7084
+
+7E/604F:              .DB $01
+7E/6050:              .DB $90, $26 \ .DW $7084
+
+; pointers to magitek armor sprite animation data (body)
+7E/6054:              .DW $605D \ .DB $14
+                      .DW $606E \ .DB $14
+                      .DW $606E \ .DB $FF
+
+; magitek armor sprite animation data (body)
+7E/605D:              .DB $04
+                      .DB $90, $08 \ .DW $306C
+                      .DB $A0, $08 \ .DW $306E
+                      .DB $90, $18 \ .DW $3080
+                      .DB $A0, $18 \ .DW $3082
+
+7E/606E:              .DB $04
+                      .DB $98, $08 \ .DW $706C
+                      .DB $88, $08 \ .DW $706E
+                      .DB $98, $18 \ .DW $7080
+                      .DB $88, $18 \ .DW $7082
+
+; pointers to magitek armor sprite animation data (right arm)
+7E/607F:              .DW $609A \ .DB $08
+                      .DW $60A3 \ .DB $04
+                      .DW $60AC \ .DB $04
+                      .DW $60B5 \ .DB $04
+                      .DW $60BE \ .DB $08
+                      .DW $60C7 \ .DB $04
+                      .DW $60AC \ .DB $04
+                      .DW $60B5 \ .DB $04
+                      .DW $60B5 \ .DB $FF
+
+; magitek armor sprite animation data (right arm)
+7E/609A:              .DB $02
+                      .DB $80, $08 \ .DW $3060
+                      .DB $80, $18 \ .DW $3062
+
+7E/60A3:              .DB $02
+                      .DB $80, $09 \ .DW $3060
+                      .DB $80, $19 \ .DW $3062
+
+7E/60AC:              .DB $02
+                      .DB $80, $09 \ .DW $3064
+                      .DB $80, $19 \ .DW $3066
+
+7E/60B5:              .DB $02
+                      .DB $80, $08 \ .DW $3064
+                      .DB $80, $18 \ .DW $3066
+
+7E/60BE:              .DB $02
+                      .DB $80, $08 \ .DW $3068
+                      .DB $80, $18 \ .DW $306A
+
+7E/60C7:              .DB $02
+                      .DB $80, $09 \ .DW $3068
+                      .DB $80, $19 \ .DW $306A
+
+; pointers to magitek armor sprite animation data (left arm)
+7E/60D0:              .DW $610F \ .DB $08
+                      .DW $6118 \ .DB $04
+                      .DW $60FD \ .DB $04
+                      .DW $6106 \ .DB $04
+                      .DW $60EB \ .DB $08
+                      .DW $60F4 \ .DB $04
+                      .DW $60FD \ .DB $04
+                      .DW $6106 \ .DB $04
+                      .DW $6106 \ .DB $FF
+
+; magitek armor sprite animation data (left arm)
+7E/60EB:              .DB $02
+                      .DB $A0, $08 \ .DW $7060
+                      .DB $A0, $18 \ .DW $7062
+
+7E/60F4:              .DB $02
+                      .DB $A0, $09 \ .DW $7060
+                      .DB $A0, $19 \ .DW $7062
+
+7E/60FD:              .DB $02
+                      .DB $A0, $09 \ .DW $7064
+                      .DB $A0, $19 \ .DW $7066
+
+7E/6106:              .DB $02
+                      .DB $A0, $08 \ .DW $7064
+                      .DB $A0, $18 \ .DW $7066
+
+7E/610F:              .DB $02
+                      .DB $A0, $08 \ .DW $7068
+                      .DB $A0, $18 \ .DW $706A
+
+7E/6118:              .DB $02
+                      .DB $A0, $09 \ .DW $7068
+                      .DB $A0, $19 \ .DW $706A
+
+; pointers to magitek armor sprite animation data (right leg)
+7E/6121:              .DW $613F \ .DB $04
+                      .DW $6148 \ .DB $04
+                      .DW $6151 \ .DB $04
+                      .DW $615A \ .DB $04
+                      .DW $6163 \ .DB $04
+                      .DW $616C \ .DB $08
+                      .DW $6175 \ .DB $04
+                      .DW $617E \ .DB $04
+                      .DW $6187 \ .DB $04
+                      .DW $6187 \ .DB $FF
+
+; magitek armor sprite animation data (right leg)
+7E/613F:              .DB $02
+                      .DB $90, $3F \ .DW $3040
+                      .DB $90, $4F \ .DW $3042
+
+7E/6148:              .DB $02
+                      .DB $90, $3D \ .DW $3040
+                      .DB $90, $4D \ .DW $3042
+
+7E/6151:              .DB $02
+                      .DB $90, $3F \ .DW $3044
+                      .DB $90, $4F \ .DW $3046
+
+7E/615A:              .DB $02
+                      .DB $90, $3E \ .DW $3044
+                      .DB $90, $4E \ .DW $3046
+
+7E/6163:              .DB $02
+                      .DB $90, $3D \ .DW $3048
+                      .DB $90, $4D \ .DW $304A
+
+7E/616C:              .DB $02
+                      .DB $90, $3E \ .DW $3048
+                      .DB $90, $4E \ .DW $304A
+
+7E/6175:              .DB $02
+                      .DB $90, $3D \ .DW $304C
+                      .DB $90, $4D \ .DW $304E
+
+7E/617E:              .DB $02
+                      .DB $90, $3F \ .DW $304C
+                      .DB $90, $4F \ .DW $304E
+
+7E/6187:              .DB $02
+                      .DB $90, $41 \ .DW $304C
+                      .DB $90, $51 \ .DW $304E
+
+; pointers to magitek armor sprite animation data (left leg)
+7E/6190:              .DW $61AE \ .DB $08
+7E/6193:              .DW $61B7 \ .DB $04
+7E/6196:              .DW $61C0 \ .DB $04
+7E/6199:              .DW $61C9 \ .DB $04
+7E/619C:              .DW $61D2 \ .DB $04
+7E/619F:              .DW $61DB \ .DB $04
+7E/61A2:              .DW $61E4 \ .DB $04
+7E/61A5:              .DW $61ED \ .DB $04
+7E/61A8:              .DW $61F6 \ .DB $04
+7E/61AB:              .DW $61F6 \ .DB $FF
+
+; magitek armor sprite animation data (left leg)
+7E/61AE:              .DB $02
+7E/61AF:              .DB $A0, $3E \ .DW $7048
+7E/61B3:              .DB $A0, $4E \ .DW $704A
+
+7E/61B6:              .DB $02
+7E/61B8:              .DB $A0, $3D \ .DW $704C
+7E/61BB:              .DB $A0, $4D \ .DW $704E
+
+7E/61C0:              .DB $02
+7E/61C1:              .DB $A0, $3F \ .DW $704C
+7E/61C5:              .DB $A0, $4F \ .DW $704E
+
+7E/61C9:              .DB $02
+7E/61CA:              .DB $A0, $41 \ .DW $704C
+7E/61CD:              .DB $A0, $51 \ .DW $704E
+
+7E/61D1:              .DB $02
+7E/61D3:              .DB $A0, $3F \ .DW $7040
+7E/61D6:              .DB $A0, $4F \ .DW $7042
+
+7E/61DB:              .DB $02
+7E/61DC:              .DB $A0, $3D \ .DW $7040
+7E/61DF:              .DB $A0, $4D \ .DW $7042
+
+7E/61E4:              .DB $02
+7E/61E5:              .DB $A0, $3F \ .DW $7044
+7E/61E9:              .DB $A0, $4F \ .DW $7046
+
+7E/61ED:              .DB $02
+7E/61EE:              .DB $A0, $3E \ .DW $7044
+7E/61F1:              .DB $A0, $4E \ .DW $7046
+
+7E/61F6:              .DB $02
+7E/61F7:              .DB $A0, $3D \ .DW $7048
+7E/61FB:              .DB $A0, $4D \ .DW $704A
+
+; [ Load Magitek March Graphics ]
+
+open_data_set:
+7E/61FF: 20 A8 7A     JSR $7AA8       ; load magitek march graphics
+7E/6202: C2 21        REP #$21
+7E/6204: AF 66 DA DF  LDA $DFDA66     ; pointer to map graphics 34
+7E/6208: 69 00 DB     ADC #$DB00
+7E/620B: 85 E7        STA $E7
+7E/620D: E2 20        SEP #$20
+7E/620F: AF 68 DA DF  LDA $DFDA68
+7E/6213: 69 DF        ADC #$DF
+7E/6215: 85 E9        STA $E9
+7E/6217: A0 00 98     LDY #$9800
+7E/621A: 84 EB        STY $EB
+7E/621C: A9 7F        LDA #$7F
+7E/621E: 85 ED        STA $ED
+7E/6220: A0 00 08     LDY #$0800
+7E/6223: 84 EF        STY $EF
+7E/6225: 20 CC 62     JSR $62CC
+7E/6228: C2 21        REP #$21
+7E/622A: AF 5D DA DF  LDA $DFDA5D     ; pointer to map graphics 31
+7E/622E: 69 00 E3     ADC #$E300      ; this one skips the first $0800 bytes
+7E/6231: 85 E7        STA $E7
+7E/6233: E2 20        SEP #$20
+7E/6235: AF 5F DA DF  LDA $DFDA5F
+7E/6239: 69 DF        ADC #$DF
+7E/623B: 85 E9        STA $E9
+7E/623D: A0 00 A0     LDY #$A000
+7E/6240: 84 EB        STY $EB
+7E/6242: A9 7F        LDA #$7F
+7E/6244: 85 ED        STA $ED
+7E/6246: A0 00 08     LDY #$0800
+7E/6249: 84 EF        STY $EF
+7E/624B: 20 CC 62     JSR $62CC
+7E/624E: C2 21        REP #$21
+7E/6250: AF 60 DA DF  LDA $DFDA60     ; pointer to map graphics 32
+7E/6254: 69 00 DB     ADC #$DB00
+7E/6257: 85 E7        STA $E7
+7E/6259: E2 20        SEP #$20
+7E/625B: AF 62 DA DF  LDA $DFDA62
+7E/625F: 69 DF        ADC #$DF
+7E/6261: 85 E9        STA $E9
+7E/6263: A0 00 A8     LDY #$A800
+7E/6266: 84 EB        STY $EB
+7E/6268: A9 7F        LDA #$7F
+7E/626A: 85 ED        STA $ED
+7E/626C: A0 00 08     LDY #$0800
+7E/626F: 84 EF        STY $EF
+7E/6271: 20 CC 62     JSR $62CC
+7E/6274: 64 E4        STZ $E4         ;
+7E/6276: 64 E5        STZ $E5
+7E/6278: A9 80        LDA #$80        ; 128 tiles
+7E/627A: 85 ED        STA $ED
+7E/627C: A2 00 98     LDX #$9800
+7E/627F: A9 7F        LDA #$7F
+7E/6281: 20 48 63     JSR $6348
+7E/6284: 20 DD 62     JSR $62DD
+7E/6287: A0 00 B8     LDY #$B800
+7E/628A: 84 E7        STY $E7
+7E/628C: A9 7F        LDA #$7F
+7E/628E: 85 E9        STA $E9
+7E/6290: 64 ED        STZ $ED
+7E/6292: 64 EE        STZ $EE
+7E/6294: A0 00 40     LDY #$4000
+7E/6297: 84 EB        STY $EB
+7E/6299: A0 00 00     LDY #$0000
+7E/629C: 20 18 7A     JSR $7A18
+7E/629F: A2 80 00     LDX #$0080
+7E/62A2: 86 E4        STX $E4
+7E/62A4: A9 80        LDA #$80
+7E/62A6: 85 ED        STA $ED
+7E/62A8: A2 00 A8     LDX #$A800
+7E/62AB: A9 7F        LDA #$7F
+7E/62AD: 20 48 63     JSR $6348       ;
+7E/62B0: 20 DD 62     JSR $62DD
+7E/62B3: A0 00 B8     LDY #$B800
+7E/62B6: 84 E7        STY $E7
+7E/62B8: A9 7F        LDA #$7F
+7E/62BA: 85 E9        STA $E9
+7E/62BC: 64 ED        STZ $ED
+7E/62BE: 64 EE        STZ $EE
+7E/62C0: A0 00 40     LDY #$4000
+7E/62C3: 84 EB        STY $EB
+7E/62C5: A0 00 20     LDY #$2000
+7E/62C8: 20 18 7A     JSR $7A18
+7E/62CB: 60           RTS
+
+; [ Copy Data ]
+
+; ++$E7 = source
+; ++$EB = destination
+;  +$EF = size
+
+copy:
+7E/62CC: C2 20        REP #$20
+7E/62CE: A4 00        LDY $00
+7E/62D0: B7 E7        LDA [$E7],Y
+7E/62D2: 97 EB        STA [$EB],Y
+7E/62D4: C8           INY
+7E/62D5: C8           INY
+7E/62D6: C4 EF        CPY $EF
+7E/62D8: D0 F6        BNE $62D0
+7E/62DA: E2 20        SEP #$20
+7E/62DC: 60           RTS
+
+m7scr1_set:
+7E/62DD: 7B           TDC
+7E/62DE: AA           TAX
+7E/62DF: C2 20        REP #$20
+7E/62E1: BD FB 62     LDA $62FB,X
+7E/62E4: A8           TAY
+7E/62E5: E8           INX
+7E/62E6: E8           INX
+7E/62E7: BD FB 62     LDA $62FB,X
+7E/62EA: 85 E7        STA $E7
+7E/62EC: E8           INX
+7E/62ED: E8           INX
+7E/62EE: E2 20        SEP #$20
+7E/62F0: DA           PHX
+7E/62F1: 20 1B 63     JSR $631B
+7E/62F4: FA           PLX
+7E/62F5: E0 20 00     CPX #$0020
+7E/62F8: D0 E5        BNE $62DF
+7E/62FA: 60           RTS
+
+scrdata1:
+7E/62FB:              .DW $0000, $0000, $0400, $0040, $0000, $0080, $0400, $00C0
+7E/630B:              .DW $0800, $2000, $0C00, $2040, $0800, $2080, $0C00, $20C0
+
+boxscr_set:
+7E/631B: 8B           PHB
+7E/631C: A9 7F        LDA #$7F
+7E/631E: 48           PHA
+7E/631F: AB           PLB
+7E/6320: A9 20        LDA #$20
+7E/6322: 85 E0        STA $E0
+7E/6324: A9 20        LDA #$20
+7E/6326: 85 E1        STA $E1
+7E/6328: A6 E7        LDX $E7
+7E/632A: B9 C0 0B     LDA $0BC0,Y
+7E/632D: 9D 00 B8     STA $B800,X
+7E/6330: C8           INY
+7E/6331: E8           INX
+7E/6332: E8           INX
+7E/6333: C6 E1        DEC $E1
+7E/6335: D0 F3        BNE $632A
+7E/6337: C2 21        REP #$21
+7E/6339: A5 E7        LDA $E7
+7E/633B: 69 00 01     ADC #$0100
+7E/633E: 85 E7        STA $E7
+7E/6340: E2 20        SEP #$20
+7E/6342: C6 E0        DEC $E0
+7E/6344: D0 DE        BNE $6324
+7E/6346: AB           PLB
+7E/6347: 60           RTS
+
+; [  ]
+
+7E/6348: 85 E9        STA $E9
+7E/634A: 86 E7        STX $E7
+7E/634C: 8B           PHB
+7E/634D: A9 7F        LDA #$7F
+7E/634F: 48           PHA
+7E/6350: AB           PLB
+7E/6351: 7B           TDC
+7E/6352: AA           TAX
+7E/6353: A9 08        LDA #$08
+7E/6355: 85 E6        STA $E6
+7E/6357: C2 20        REP #$20
+7E/6359: A0 10 00     LDY #$0010
+7E/635C: A7 E7        LDA [$E7]
+7E/635E: 85 F1        STA $F1
+7E/6360: B7 E7        LDA [$E7],Y
+7E/6362: 85 EF        STA $EF
+7E/6364: 7B           TDC
+7E/6365: E2 20        SEP #$20
+7E/6367: A0 08 00     LDY #$0008
+7E/636A: 7B           TDC
+7E/636B: 06 F0        ASL $F0
+7E/636D: 2A           ROL
+7E/636E: 06 EF        ASL $EF
+7E/6370: 2A           ROL
+7E/6371: 06 F2        ASL $F2
+7E/6373: 2A           ROL
+7E/6374: 06 F1        ASL $F1
+7E/6376: 2A           ROL
+7E/6377: 29 0F        AND #$0F
+7E/6379: F0 12        BEQ $638D
+7E/637B: 85 E0        STA $E0
+7E/637D: DA           PHX
+7E/637E: A6 E4        LDX $E4
+7E/6380: BF B8 64 7E  LDA $7E64B8,X   ; palette assignment
+7E/6384: FA           PLX
+7E/6385: 0A           ASL
+7E/6386: 0A           ASL
+7E/6387: 0A           ASL
+7E/6388: 0A           ASL
+7E/6389: 29 30        AND #$30
+7E/638B: 05 E0        ORA $E0
+7E/638D: 9D 01 B8     STA $B801,X
+7E/6390: E8           INX
+7E/6391: E8           INX
+7E/6392: 88           DEY
+7E/6393: D0 D5        BNE $636A
+7E/6395: A4 E7        LDY $E7
+7E/6397: C8           INY
+7E/6398: C8           INY
+7E/6399: 84 E7        STY $E7
+7E/639B: C6 E6        DEC $E6
+7E/639D: D0 B8        BNE $6357
+7E/639F: C2 20        REP #$20
+7E/63A1: E6 E4        INC $E4
+7E/63A3: A5 E7        LDA $E7
+7E/63A5: 18           CLC
+7E/63A6: 69 10 00     ADC #$0010
+7E/63A9: 85 E7        STA $E7
+7E/63AB: 7B           TDC
+7E/63AC: E2 20        SEP #$20
+7E/63AE: C6 ED        DEC $ED
+7E/63B0: D0 A1        BNE $6353
+7E/63B2: AB           PLB
+7E/63B3: 60           RTS
+
+; pointers to snowflake sprite animation data
+7E/63B4:              .DW $63C9 \ .DB $FE
+7E/63B7:              .DW $63CE \ .DB $FE
+7E/63BA:              .DW $63D3 \ .DB $FE
+7E/63BD:              .DW $63D8 \ .DB $FE
+7E/63C0:              .DW $63DD \ .DB $FE
+7E/63C3:              .DW $63EE \ .DB $FE
+7E/63C6:              .DW $63F7 \ .DB $FE
+
+; snowflake sprite animation data
+7E/63C9:              .DB $01
+                      .DB $00, $00 \ .DW $7286
+
+7E/63CE:              .DB $01
+                      .DB $00, $00 \ .DW $7687
+
+7E/63D3:              .DB $01
+                      .DB $00, $00 \ .DW $7888
+
+7E/63D8:              .DB $01
+                      .DB $00, $00 \ .DW $7A89
+
+7E/63DD:              .DB $04
+                      .DB $08, $08 \ .DW $7287
+                      .DB $00, $00 \ .DW $3686
+                      .DB $00, $10 \ .DW $7886
+                      .DB $20, $00 \ .DW $3286
+
+7E/63EE:              .DB $02
+                      .DB $00, $00 \ .DW $7689
+                      .DB $10, $08 \ .DW $7689
+
+7E/63F7:              .DB $02
+                      .DB $00, $00 \ .DW $7A86
+                      .DB $30, $08 \ .DW $3886
+
+; magitek march font palette
+7E/6400:              .DW $0000, $7FFF, $62F6, $20E6, $0000, $739C, $4E51, $1483
+
+; magitek march background palettes (snow)
+7E/6410:              .DW $0000, $460B, $3DCA, $2948, $2D69, $2949, $356A, $2008
+7E/6420:              .DW $2008, $2008, $2008, $35CD, $31AB, $5670, $566F, $524E
+7E/6430:              .DW $0000, $460B, $3DCA, $2527, $14C6, $4A0D, $1CE7, $5670
+7E/6440:              .DW $566F, $524E, $39AC, $2D69, $2527, $5670, $566F, $524E
+7E/6450:              .DW $0000, $358A, $316A, $2D69, $2948, $2949, $2D69, $4A0D
+7E/6460:              .DW $2008, $2008, $2008, $2008, $2008, $2008, $566F, $566F
+
+; magitek march sprite palette (magitek armor)
+7E/6470:              .DW $0000, $41EF, $318C, $2D28, $2507, $1CE7, $18C6, $418B
+7E/6480:              .DW $3969, $2D06, $24C5, $3D8A, $3126, $2008, $2008, $2008
+
+; magitek march sprite palette (snow)
+7E/6490:              .DW $0000, $62D2, $5A90, $524E
+
+; narshe palette (lights off)
+7E/6498:              .DW $0000, $1576, $002E, $0C42, $0841, $45CD, $3D6A, $3528
+7E/64A8:              .DW $2528, $2CE7, $24E6, $20C5, $18C5, $18A3, $1483, $1063
+
+; palettes for each snow tile
+7E/64B8:              .DB $00, $01, $02, $01, $01, $01, $01, $01, $01, $02, $02, $02, $02, $02, $02, $03
+7E/64C8:              .DB $02, $03, $03, $02, $02, $02, $02, $02, $02, $02, $02, $01, $01, $01, $01, $01
+7E/64D8:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $01, $01, $01, $01, $01
+7E/64E8:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $01, $01, $01, $01, $01
+7E/64F8:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02
+7E/6508:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02
+7E/6518:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02
+7E/6528:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $05, $05, $05, $05, $05, $05, $05, $05
+7E/6538:              .DB $03, $03, $03, $05, $05, $03, $03, $03, $03, $03, $03, $03, $03, $03, $03, $03
+7E/6548:              .DB $02, $02, $05, $05, $05, $05, $03, $03, $03, $03, $03, $03, $03, $03, $03, $03
+7E/6558:              .DB $02, $02, $03, $02, $02, $02, $03, $03, $03, $03, $03, $03, $03, $03, $03, $02
+7E/6568:              .DB $02, $03, $02, $02, $02, $03, $03, $02, $03, $03, $03, $03, $03, $04, $02, $02
+7E/6578:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02
+7E/6588:              .DB $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $02, $00, $02, $02, $02
+
+; opening credits text
+7E/6598:              .DW $4458 \ .DB $24, $00, "producer", $00
+7E/65A5:              .DW $44CE \ .DB $20, $00, "HIRONOBU SAKAGUCHI", $00
+
+7E/65BC:              .DW $4458 \ .DB $24, $01, "director", $00
+7E/65C9:              .DW $44D0 \ .DB $20, $01, "YOSHINORI KITASE", $FE
+                      .DB                       " HIROYUKI ITOU", $00
+
+7E/65ED:              .DW $4450 \ .DB $24, $02, "main programmer", $00
+7E/6601:              .DW $44D2 \ .DB $20, $02, "  KEN NARITA", $FE
+                      .DB                       "KIYOSHI YOSHII", $00
+
+7E/6621:              .DW $4450 \ .DB $24, $03, "graphic director", $00
+7E/6636:              .DW $44CE \ .DB $20, $03, "TETSUYA TAKAHASHI", $FE
+                      .DB                       "  KAZUKO SHIBUYA", $00
+7E/665D:              .DW $44D2 \ .DB $20, $00, " HIDEO MINABA", $FE
+                      .DB                       "TETSUYA NOMURA", $00
+
+7E/667E:              .DW $445A \ .DB $24, $00, "music", $00
+7E/6688:              .DW $44D2 \ .DB $20, $00, "NOBUO UEMATSU", $00
+
+7E/669A:              .DW $4452 \ .DB $24, $03, "image designer", $00
+7E/66AD:              .DW $44D0 \ .DB $20, $03, "YOSHITAKA AMANO", $00
+
+7E/66C1:              .DW $4452 \ .DB $24, $04, "battle planner", $00
+7E/66D4:              .DW $44D0 \ .DB $20, $04, "YASUYUKI HASEBE", $FE
+                      .DB                       " AKIYOSHI OOTA", $00
+
+7E/66F7:              .DW $4452 \ .DB $24, $05, "field planner", $00
+7E/6709:              .DW $44CE \ .DB $20, $05, "YOSHIHIKO MAEKAWA", $FE
+                      .DB                       "    KEITA ETOH", $00
+7E/672E:              .DW $44CE \ .DB $20, $02, "   SATORU TSUJI", $FE
+                      .DB                       " HIDETOSHI KEZUKA", $00
+
+7E/6754:              .DW $4452 \ .DB $24, $06, "event planner", $00
+7E/6766:              .DW $44CE \ .DB $20, $06, "  TSUKASA FUJITA", $FE
+                      .DB                       "KEISUKE MATSUHARA", $00
+
+7E/678D:              .DW $444E \ .DB $24, $06, "effect programmer", $00
+7E/67A3:              .DW $44D2 \ .DB $20, $06, "HIROSHI HARATA", $FE
+                      .DB                       "SATOSHI OGATA", $00
+
+7E/67C4:              .DW $444E \ .DB $24, $05, "battle programmer", $00
+7E/67DA:              .DW $44CE \ .DB $20, $05, "AKIHIRO YAMAGUCHI", $00
+
+7E/67F0:              .DW $4450 \ .DB $24, $03, "sound programmer", $00
+7E/6805:              .DW $44D4 \ .DB $20, $03, "MINORU AKAO", $00
+
+7E/6815:              .DW $4448 \ .DB $24, $02, "effect graphic designer", $00
+7E/6831:              .DW $44D0 \ .DB $20, $02, "HIROKATSU SASAKI", $00
+
+7E/6846:              .DW $444A \ .DB $24, $04, "field graphic designer", $00
+7E/6861:              .DW $44D0 \ .DB $20, $03, "TAKAHARU MATSUO", $FE
+                      .DB                       "  YUSUKE NAORA", $FE
+                      .DB                       " NOBUYUKI IKEDA", $00
+7E/6894:              .DW $44CE \ .DB $20, $07, "  TOMOE INAZAWA", $FE
+                      .DB                       "   KAORI TANAKA", $FE
+                      .DB                       "TAKAMICHI SHIBUYA", $00
+7E/68CA:              .DW $44CC \ .DB $20, $01, "SHINICHIROU HAMASAKA", $FE
+                      .DB                       "  AKIYOSHI MASUDA", $00
+
+7E/68F5:              .DW $4448 \ .DB $24, $00, "monster graphic designer", $00
+7E/6912:              .DW $44D2 \ .DB $20, $00, "HITOSHI SASAKI", $00
+
+7E/6925:              .DW $4446 \ .DB $24, $05, "object graphic designer", $00
+7E/6941:              .DW $44CE \ .DB $20, $05, "KAZUHIRO OHKAWA", $00
+
+7E/6955:              .DW $4452 \ .DB $24, $03, "sound engineer", $00
+7E/6968:              .DW $44D2 \ .DB $20, $03, "EIJI NAKAMURA", $00
+
+7E/697A:              .DW $4452 \ .DB $24, $03, "remake planner", $00
+7E/698D:              .DW $44D6 \ .DB $20, $03, "WEIMIN LI", $FE
+                      .DB                       " AIKO ITO", $00
+
+7E/69A5:              .DW $4458 \ .DB $24, $03, "translator", $00
+7E/69B4:              .DW $44D6 \ .DB $20, $03, "TED WOOLSEY", $00
+
+; [ Floating Island ]
+
+7E/69C4: 08           PHP
+7E/69C5: C2 30        REP #$30
+7E/69C7: 48           PHA
+7E/69C8: DA           PHX
+7E/69C9: 5A           PHY
+7E/69CA: 8B           PHB
+7E/69CB: 0B           PHD
+7E/69CC: 20 2F 50     JSR $502F
+7E/69CF: 20 E1 69     JSR $69E1
+7E/69D2: 20 10 6A     JSR $6A10
+7E/69D5: 20 4E 50     JSR $504E
+7E/69D8: C2 30        REP #$30
+7E/69DA: 2B           PLD
+7E/69DB: AB           PLB
+7E/69DC: 7A           PLY
+7E/69DD: FA           PLX
+7E/69DE: 68           PLA
+7E/69DF: 28           PLP
+7E/69E0: 6B           RTL
+
+7E/69E1: 20 11 77     JSR $7711
+7E/69E4: 20 F4 69     JSR $69F4
+7E/69E7: 20 15 78     JSR $7815
+7E/69EA: 20 4F 78     JSR $784F
+7E/69ED: 20 85 74     JSR $7485
+7E/69F0: 20 E5 6B     JSR $6BE5
+7E/69F3: 60           RTS
+
+7E/69F4: 8B           PHB
+7E/69F5: A9 00        LDA #$00
+7E/69F7: 48           PHA
+7E/69F8: AB           PLB
+7E/69F9: A9 03        LDA #$03
+7E/69FB: 8D 01 21     STA $2101
+7E/69FE: A6 00        LDX $00
+7E/6A00: 8E 02 21     STX $2102
+7E/6A03: A9 07        LDA #$07
+7E/6A05: 8D 05 21     STA $2105
+7E/6A08: 7B           TDC
+7E/6A09: A9 80        LDA #$80
+7E/6A0B: 8D 1A 21     STA $211A
+7E/6A0E: AB           PLB
+7E/6A0F: 60           RTS
+7E/6A10: 7B           TDC
+7E/6A11: A5 19        LDA $19
+7E/6A13: 30 0D        BMI $6A22
+7E/6A15: 0A           ASL
+7E/6A16: AA           TAX
+7E/6A17: FC 3C 6A     JSR ($6A3C,X)
+7E/6A1A: 20 0F 75     JSR $750F
+7E/6A1D: 20 FD 71     JSR $71FD
+7E/6A20: 80 EE        BRA $6A10
+7E/6A22: A0 0F 00     LDY #$000F
+7E/6A25: 84 15        STY $15
+7E/6A27: A9 00        LDA #$00
+7E/6A29: A0 A0 55     LDY #$55A0
+7E/6A2C: 20 DC 74     JSR $74DC
+7E/6A2F: A4 15        LDY $15
+7E/6A31: F0 08        BEQ $6A3B
+7E/6A33: 20 0F 75     JSR $750F
+7E/6A36: 20 FD 71     JSR $71FD
+7E/6A39: 80 F4        BRA $6A2F
+7E/6A3B: 60           RTS
+
+7E/6A3C:              .DW $6A48, $6A87, $6A9E, $6AAD, $6ABC, $6AC6
+
+7E/6A48: 20 C3 6B     JSR $6BC3
+7E/6A4B: A2 00 31     LDX #$3100
+7E/6A4E: A0 65 74     LDY #$7465
+7E/6A51: 20 24 73     JSR $7324
+7E/6A54: A2 00 30     LDX #$3000
+7E/6A57: A0 65 74     LDY #$7465
+7E/6A5A: 20 24 73     JSR $7324
+7E/6A5D: A2 00 31     LDX #$3100
+7E/6A60: A0 D2 6C     LDY #$6CD2
+7E/6A63: A9 02        LDA #$02
+7E/6A65: 20 3A 73     JSR $733A
+7E/6A68: A2 00 30     LDX #$3000
+7E/6A6B: A0 D2 6C     LDY #$6CD2
+7E/6A6E: A9 02        LDA #$02
+7E/6A70: 20 3A 73     JSR $733A
+7E/6A73: A9 00        LDA #$00
+7E/6A75: A0 8C 6B     LDY #$6B8C
+7E/6A78: 20 DC 74     JSR $74DC
+7E/6A7B: E6 19        INC $19
+7E/6A7D: A9 0F        LDA #$0F
+7E/6A7F: 85 32        STA $32
+7E/6A81: A0 10 00     LDY #$0010
+7E/6A84: 84 15        STY $15
+7E/6A86: 60           RTS
+
+7E/6A87: A4 15        LDY $15
+7E/6A89: D0 0F        BNE $6A9A
+7E/6A8B: E6 19        INC $19
+7E/6A8D: A0 58 02     LDY #$0258
+7E/6A90: 84 15        STY $15
+7E/6A92: A9 00        LDA #$00
+7E/6A94: A0 18 6B     LDY #$6B18
+7E/6A97: 20 DC 74     JSR $74DC
+7E/6A9A: 20 CF 6A     JSR $6ACF
+7E/6A9D: 60           RTS
+7E/6A9E: A4 15        LDY $15
+7E/6AA0: D0 07        BNE $6AA9
+7E/6AA2: E6 19        INC $19
+7E/6AA4: A0 3C 00     LDY #$003C
+7E/6AA7: 84 15        STY $15
+7E/6AA9: 20 CF 6A     JSR $6ACF
+7E/6AAC: 60           RTS
+7E/6AAD: A4 15        LDY $15
+7E/6AAF: D0 07        BNE $6AB8
+7E/6AB1: E6 19        INC $19
+7E/6AB3: A0 01 00     LDY #$0001
+7E/6AB6: 84 15        STY $15
+7E/6AB8: 20 CF 6A     JSR $6ACF
+7E/6ABB: 60           RTS
+7E/6ABC: A4 15        LDY $15
+7E/6ABE: D0 02        BNE $6AC2
+7E/6AC0: E6 19        INC $19
+7E/6AC2: 20 CF 6A     JSR $6ACF
+7E/6AC5: 60           RTS
+7E/6AC6: A9 FF        LDA #$FF
+7E/6AC8: 85 19        STA $19
+7E/6ACA: 7B           TDC
+7E/6ACB: 8D 00 02     STA $0200
+7E/6ACE: 60           RTS
+
+7E/6ACF: A5 3F        LDA $3F
+7E/6AD1: 8F 1F 21 00  STA $00211F
+7E/6AD5: A5 40        LDA $40
+7E/6AD7: 8F 1F 21 00  STA $00211F
+7E/6ADB: A5 41        LDA $41
+7E/6ADD: 8F 20 21 00  STA $002120
+7E/6AE1: A5 42        LDA $42
+7E/6AE3: 8F 20 21 00  STA $002120
+7E/6AE7: A5 44        LDA $44
+7E/6AE9: 8F 1B 21 00  STA $00211B
+7E/6AED: A5 45        LDA $45
+7E/6AEF: 8F 1B 21 00  STA $00211B
+7E/6AF3: A5 46        LDA $46
+7E/6AF5: 8F 1C 21 00  STA $00211C
+7E/6AF9: A5 47        LDA $47
+7E/6AFB: 8F 1C 21 00  STA $00211C
+7E/6AFF: A5 48        LDA $48
+7E/6B01: 8F 1D 21 00  STA $00211D
+7E/6B05: A5 49        LDA $49
+7E/6B07: 8F 1D 21 00  STA $00211D
+7E/6B0B: A5 4A        LDA $4A
+7E/6B0D: 8F 1E 21 00  STA $00211E
+7E/6B11: A5 4B        LDA $4B
+7E/6B13: 8F 1E 21 00  STA $00211E
+7E/6B17: 60           RTS
+
+7E/6B18: AA           TAX
+7E/6B19: 7C 1C 6B     JMP ($6B1C,X)
+
+7E/6B1C:              .DW $6B20, $6B51
+
+7E/6B20: A6 1D        LDX $1D
+7E/6B22: FE 00 3A     INC $3A00,X
+7E/6B25: A9 80        LDA #$80
+7E/6B27: 8F 30 21 00  STA $002130
+7E/6B2B: A9 57        LDA #$57
+7E/6B2D: 8F 31 21 00  STA $002131
+7E/6B31: A9 17        LDA #$17
+7E/6B33: 8F 2C 21 00  STA $00212C
+7E/6B37: A9 17        LDA #$17
+7E/6B39: 8F 2D 21 00  STA $00212D
+7E/6B3D: A9 88        LDA #$88
+7E/6B3F: 9D 01 33     STA $3301,X
+7E/6B42: A9 20        LDA #$20
+7E/6B44: 9D 02 33     STA $3302,X
+7E/6B47: A9 42        LDA #$42
+7E/6B49: 9D 01 34     STA $3401,X
+7E/6B4C: A9 20        LDA #$20
+7E/6B4E: 9D 00 36     STA $3600,X
+7E/6B51: A6 1D        LDX $1D
+7E/6B53: BD 00 36     LDA $3600,X
+7E/6B56: D0 2F        BNE $6B87
+7E/6B58: BD 01 33     LDA $3301,X
+7E/6B5B: C9 97        CMP #$97
+7E/6B5D: B0 07        BCS $6B66
+7E/6B5F: 8F 32 21 00  STA $002132
+7E/6B63: FE 01 33     INC $3301,X
+7E/6B66: BD 02 33     LDA $3302,X
+7E/6B69: C9 8F        CMP #$8F
+7E/6B6B: B0 07        BCS $6B74
+7E/6B6D: 8F 32 21 00  STA $002132
+7E/6B71: FE 02 33     INC $3302,X
+7E/6B74: BD 01 34     LDA $3401,X
+7E/6B77: C9 91        CMP #$91
+7E/6B79: B0 07        BCS $6B82
+7E/6B7B: 8F 32 21 00  STA $002132
+7E/6B7F: FE 01 34     INC $3401,X
+7E/6B82: A9 20        LDA #$20
+7E/6B84: 9D 00 36     STA $3600,X
+7E/6B87: DE 00 36     DEC $3600,X
+7E/6B8A: 38           SEC
+7E/6B8B: 60           RTS
+7E/6B8C: 20 9D 6B     JSR $6B9D
+7E/6B8F: A5 18        LDA $18
+7E/6B91: 29 07        AND #$07
+7E/6B93: D0 06        BNE $6B9B
+7E/6B95: C2 20        REP #$20
+7E/6B97: E6 27        INC $27
+7E/6B99: E2 20        SEP #$20
+7E/6B9B: 38           SEC
+7E/6B9C: 60           RTS
+7E/6B9D: A5 19        LDA $19
+7E/6B9F: C9 03        CMP #$03
+7E/6BA1: F0 0A        BEQ $6BAD
+7E/6BA3: C9 04        CMP #$04
+7E/6BA5: F0 0F        BEQ $6BB6
+7E/6BA7: A5 18        LDA $18
+7E/6BA9: 29 01        AND #$01
+7E/6BAB: D0 08        BNE $6BB5
+7E/6BAD: C2 20        REP #$20
+7E/6BAF: E6 44        INC $44
+7E/6BB1: E6 4A        INC $4A
+7E/6BB3: E2 20        SEP #$20
+7E/6BB5: 60           RTS
+7E/6BB6: C2 20        REP #$20
+7E/6BB8: E6 44        INC $44
+7E/6BBA: E6 44        INC $44
+7E/6BBC: E6 4A        INC $4A
+7E/6BBE: E6 4A        INC $4A
+7E/6BC0: E2 20        SEP #$20
+7E/6BC2: 60           RTS
+7E/6BC3: A0 40 00     LDY #$0040
+7E/6BC6: 84 3F        STY $3F
+7E/6BC8: A0 20 00     LDY #$0020
+7E/6BCB: 84 41        STY $41
+7E/6BCD: A0 A0 FF     LDY #$FFA0
+7E/6BD0: 84 25        STY $25
+7E/6BD2: A0 C0 FF     LDY #$FFC0
+7E/6BD5: 84 27        STY $27
+7E/6BD7: 7B           TDC
+7E/6BD8: A8           TAY
+7E/6BD9: 84 46        STY $46
+7E/6BDB: 84 48        STY $48
+7E/6BDD: A0 01 00     LDY #$0001
+7E/6BE0: 84 44        STY $44
+7E/6BE2: 84 4A        STY $4A
+7E/6BE4: 60           RTS
+
+7E/6BE5: A0 96 4E     LDY #$4E96
+7E/6BE8: 84 F3        STY $F3
+7E/6BEA: A9 D9        LDA #$D9
+7E/6BEC: 85 F5        STA $F5
+7E/6BEE: A0 00 00     LDY #$0000
+7E/6BF1: 84 F6        STY $F6
+7E/6BF3: A9 7F        LDA #$7F
+7E/6BF5: 85 F8        STA $F8
+7E/6BF7: 22 6D FF C2  JSL $C2FF6D     ; decompress
+7E/6BFB: A0 00 00     LDY #$0000
+7E/6BFE: 84 E7        STY $E7
+7E/6C00: A9 7F        LDA #$7F
+7E/6C02: 85 E9        STA $E9
+7E/6C04: A0 00 98     LDY #$9800
+7E/6C07: 84 EB        STY $EB
+7E/6C09: A9 7F        LDA #$7F
+7E/6C0B: 85 ED        STA $ED
+7E/6C0D: A0 C0 07     LDY #$07C0
+7E/6C10: 84 EF        STY $EF
+7E/6C12: 20 CC 62     JSR $62CC
+7E/6C15: A9 40        LDA #$40
+7E/6C17: 85 ED        STA $ED
+7E/6C19: A2 00 98     LDX #$9800
+7E/6C1C: A9 7F        LDA #$7F
+7E/6C1E: 20 7A 6C     JSR $6C7A
+7E/6C21: 20 3D 6C     JSR $6C3D
+7E/6C24: A0 00 B8     LDY #$B800
+7E/6C27: 84 E7        STY $E7
+7E/6C29: A9 7F        LDA #$7F
+7E/6C2B: 85 E9        STA $E9
+7E/6C2D: 64 ED        STZ $ED
+7E/6C2F: 64 EE        STZ $EE
+7E/6C31: A0 00 20     LDY #$2000
+7E/6C34: 84 EB        STY $EB
+7E/6C36: A0 00 00     LDY #$0000
+7E/6C39: 20 18 7A     JSR $7A18
+7E/6C3C: 60           RTS
+
+7E/6C3D: 8B           PHB
+7E/6C3E: A9 7F        LDA #$7F
+7E/6C40: 48           PHA
+7E/6C41: AB           PLB
+7E/6C42: 7B           TDC
+7E/6C43: AA           TAX
+7E/6C44: 9D 00 B8     STA $B800,X
+7E/6C47: E8           INX
+7E/6C48: E8           INX
+7E/6C49: E0 00 20     CPX #$2000
+7E/6C4C: D0 F6        BNE $6C44
+7E/6C4E: 7B           TDC
+7E/6C4F: A8           TAY
+7E/6C50: 84 E7        STY $E7
+7E/6C52: A9 0A        LDA #$0A
+7E/6C54: 85 E0        STA $E0
+7E/6C56: A9 20        LDA #$20
+7E/6C58: 85 E1        STA $E1
+7E/6C5A: A6 E7        LDX $E7
+7E/6C5C: B9 C0 07     LDA $07C0,Y
+7E/6C5F: 9D 00 B8     STA $B800,X
+7E/6C62: C8           INY
+7E/6C63: E8           INX
+7E/6C64: E8           INX
+7E/6C65: C6 E1        DEC $E1
+7E/6C67: D0 F3        BNE $6C5C
+7E/6C69: C2 21        REP #$21
+7E/6C6B: A5 E7        LDA $E7
+7E/6C6D: 69 00 01     ADC #$0100
+7E/6C70: 85 E7        STA $E7
+7E/6C72: E2 20        SEP #$20
+7E/6C74: C6 E0        DEC $E0
+7E/6C76: D0 DE        BNE $6C56
+7E/6C78: AB           PLB
+7E/6C79: 60           RTS
+7E/6C7A: 85 E9        STA $E9
+7E/6C7C: 86 E7        STX $E7
+7E/6C7E: 8B           PHB
+7E/6C7F: A9 7F        LDA #$7F
+7E/6C81: 48           PHA
+7E/6C82: AB           PLB
+7E/6C83: 7B           TDC
+7E/6C84: AA           TAX
+7E/6C85: A9 08        LDA #$08
+7E/6C87: 85 E6        STA $E6
+7E/6C89: C2 20        REP #$20
+7E/6C8B: A0 10 00     LDY #$0010
+7E/6C8E: A7 E7        LDA [$E7]
+7E/6C90: 85 F1        STA $F1
+7E/6C92: B7 E7        LDA [$E7],Y
+7E/6C94: 85 EF        STA $EF
+7E/6C96: 7B           TDC
+7E/6C97: E2 20        SEP #$20
+7E/6C99: A0 08 00     LDY #$0008
+7E/6C9C: 7B           TDC
+7E/6C9D: 06 F0        ASL $F0
+7E/6C9F: 2A           ROL
+7E/6CA0: 06 EF        ASL $EF
+7E/6CA2: 2A           ROL
+7E/6CA3: 06 F2        ASL $F2
+7E/6CA5: 2A           ROL
+7E/6CA6: 06 F1        ASL $F1
+7E/6CA8: 2A           ROL
+7E/6CA9: 29 0F        AND #$0F
+7E/6CAB: F0 00        BEQ $6CAD
+7E/6CAD: 9D 01 B8     STA $B801,X
+7E/6CB0: E8           INX
+7E/6CB1: E8           INX
+7E/6CB2: 88           DEY
+7E/6CB3: D0 E7        BNE $6C9C
+7E/6CB5: A4 E7        LDY $E7
+7E/6CB7: C8           INY
+7E/6CB8: C8           INY
+7E/6CB9: 84 E7        STY $E7
+7E/6CBB: C6 E6        DEC $E6
+7E/6CBD: D0 CA        BNE $6C89
+7E/6CBF: C2 20        REP #$20
+7E/6CC1: A5 E7        LDA $E7
+7E/6CC3: 18           CLC
+7E/6CC4: 69 10 00     ADC #$0010
+7E/6CC7: 85 E7        STA $E7
+7E/6CC9: 7B           TDC
+7E/6CCA: E2 20        SEP #$20
+7E/6CCC: C6 ED        DEC $ED
+7E/6CCE: D0 B5        BNE $6C85
+7E/6CD0: AB           PLB
+7E/6CD1: 60           RTS
+
+; palette for floating island cinematic
+7E/6CD2:              .DW $5E2F, $3E76, $298E, $210A, $1CC8, $1486, $1464, $1043
+7E/6CE2:              .DW $0C23, $0422, $0000, $0000, $0000, $0000, $0000, $18A4
+
+; [ World of Ruin ]
+
+7E/6CF2: 08           PHP
+7E/6CF3: C2 30        REP #$30
+7E/6CF5: 48           PHA
+7E/6CF6: DA           PHX
+7E/6CF7: 5A           PHY
+7E/6CF8: 8B           PHB
+7E/6CF9: 0B           PHD
+7E/6CFA: 20 2F 50     JSR $502F
+7E/6CFD: 20 0F 6D     JSR $6D0F
+7E/6D00: 20 47 6D     JSR $6D47
+7E/6D03: 20 4E 50     JSR $504E
+7E/6D06: C2 30        REP #$30
+7E/6D08: 2B           PLD
+7E/6D09: AB           PLB
+7E/6D0A: 7A           PLY
+7E/6D0B: FA           PLX
+7E/6D0C: 68           PLA
+7E/6D0D: 28           PLP
+7E/6D0E: 6B           RTL
+
+7E/6D0F: 20 11 77     JSR $7711
+7E/6D12: 20 22 6D     JSR $6D22
+7E/6D15: 20 15 78     JSR $7815
+7E/6D18: 20 4F 78     JSR $784F
+7E/6D1B: 20 85 74     JSR $7485
+7E/6D1E: 20 FB 6F     JSR $6FFB
+7E/6D21: 60           RTS
+
+7E/6D22: 8B           PHB
+7E/6D23: A9 00        LDA #$00
+7E/6D25: 48           PHA
+7E/6D26: AB           PLB
+7E/6D27: A9 03        LDA #$03
+7E/6D29: 8D 01 21     STA $2101
+7E/6D2C: A9 82        LDA #$82
+7E/6D2E: 8D 30 21     STA $2130
+7E/6D31: A9 50        LDA #$50
+7E/6D33: 8D 31 21     STA $2131
+7E/6D36: A9 17        LDA #$17
+7E/6D38: 8D 2C 21     STA $212C
+7E/6D3B: A9 01        LDA #$01
+7E/6D3D: 8D 2D 21     STA $212D
+7E/6D40: A9 E0        LDA #$E0
+7E/6D42: 8D 32 21     STA $2132
+7E/6D45: AB           PLB
+7E/6D46: 60           RTS
+7E/6D47: 7B           TDC
+7E/6D48: A5 19        LDA $19
+7E/6D4A: 30 0D        BMI $6D59
+7E/6D4C: 0A           ASL
+7E/6D4D: AA           TAX
+7E/6D4E: FC 73 6D     JSR ($6D73,X)
+7E/6D51: 20 0F 75     JSR $750F
+7E/6D54: 20 FD 71     JSR $71FD
+7E/6D57: 80 EE        BRA $6D47
+7E/6D59: A0 0F 00     LDY #$000F
+7E/6D5C: 84 15        STY $15
+7E/6D5E: A9 00        LDA #$00
+7E/6D60: A0 A0 55     LDY #$55A0
+7E/6D63: 20 DC 74     JSR $74DC
+7E/6D66: A4 15        LDY $15
+7E/6D68: F0 08        BEQ $6D72
+7E/6D6A: 20 0F 75     JSR $750F
+7E/6D6D: 20 FD 71     JSR $71FD
+7E/6D70: 80 F4        BRA $6D66
+7E/6D72: 60           RTS
+
+7E/6D73:              .DW $6D7D, $6E27, $6E41, $6E74, $6E81
+
+7E/6D7D: 64 34        STZ $34
+7E/6D7F: A9 80        LDA #$80
+7E/6D81: 85 35        STA $35
+7E/6D83: A2 00 30     LDX #$3000
+7E/6D86: A0 65 74     LDY #$7465
+7E/6D89: 20 24 73     JSR $7324
+7E/6D8C: A2 80 31     LDX #$3180
+7E/6D8F: A0 65 74     LDY #$7465
+7E/6D92: 20 24 73     JSR $7324
+7E/6D95: A2 A0 31     LDX #$31A0
+7E/6D98: A0 65 74     LDY #$7465
+7E/6D9B: 20 24 73     JSR $7324
+7E/6D9E: A2 00 30     LDX #$3000
+7E/6DA1: A0 7D 71     LDY #$717D
+7E/6DA4: A9 04        LDA #$04
+7E/6DA6: 20 3A 73     JSR $733A
+7E/6DA9: A2 80 31     LDX #$3180
+7E/6DAC: A0 BD 71     LDY #$71BD
+7E/6DAF: A9 04        LDA #$04
+7E/6DB1: 20 3A 73     JSR $733A
+7E/6DB4: A2 A0 31     LDX #$31A0
+7E/6DB7: A0 DD 71     LDY #$71DD
+7E/6DBA: A9 04        LDA #$04
+7E/6DBC: 20 3A 73     JSR $733A
+7E/6DBF: A9 02        LDA #$02
+7E/6DC1: A0 FD 6E     LDY #$6EFD
+7E/6DC4: 20 DC 74     JSR $74DC
+7E/6DC7: C2 20        REP #$20
+7E/6DC9: A9 7A 70     LDA #$707A
+7E/6DCC: 9D 00 35     STA $3500,X
+7E/6DCF: A9 FC FF     LDA #$FFFC
+7E/6DD2: 9D 00 38     STA $3800,X
+7E/6DD5: A9 04 00     LDA #$0004
+7E/6DD8: 9D 00 37     STA $3700,X
+7E/6DDB: A9 68 01     LDA #$0168
+7E/6DDE: 9D 00 36     STA $3600,X
+7E/6DE1: E2 20        SEP #$20
+7E/6DE3: A9 72        LDA #$72
+7E/6DE5: 9D 01 33     STA $3301,X
+7E/6DE8: A9 80        LDA #$80
+7E/6DEA: 9D 01 34     STA $3401,X
+7E/6DED: A9 02        LDA #$02
+7E/6DEF: A0 FD 6E     LDY #$6EFD
+7E/6DF2: 20 DC 74     JSR $74DC
+7E/6DF5: C2 20        REP #$20
+7E/6DF7: A9 A6 70     LDA #$70A6
+7E/6DFA: 9D 00 35     STA $3500,X
+7E/6DFD: A9 04 00     LDA #$0004
+7E/6E00: 9D 00 38     STA $3800,X
+7E/6E03: A9 FE FF     LDA #$FFFE
+7E/6E06: 9D 00 37     STA $3700,X
+7E/6E09: A9 68 01     LDA #$0168
+7E/6E0C: 9D 00 36     STA $3600,X
+7E/6E0F: E2 20        SEP #$20
+7E/6E11: A9 50        LDA #$50
+7E/6E13: 9D 01 33     STA $3301,X
+7E/6E16: A9 A0        LDA #$A0
+7E/6E18: 9D 01 34     STA $3401,X
+7E/6E1B: E6 19        INC $19
+7E/6E1D: A9 0F        LDA #$0F
+7E/6E1F: 85 32        STA $32
+7E/6E21: A0 B4 00     LDY #$00B4
+7E/6E24: 84 15        STY $15
+7E/6E26: 60           RTS
+7E/6E27: A4 15        LDY $15
+7E/6E29: D0 0F        BNE $6E3A
+7E/6E2B: E6 19        INC $19
+7E/6E2D: A0 38 04     LDY #$0438
+7E/6E30: 84 15        STY $15
+7E/6E32: A9 00        LDA #$00
+7E/6E34: A0 8A 6E     LDY #$6E8A
+7E/6E37: 20 DC 74     JSR $74DC
+7E/6E3A: 20 97 6F     JSR $6F97
+7E/6E3D: 20 4C 6F     JSR $6F4C
+7E/6E40: 60           RTS
+7E/6E41: A4 15        LDY $15
+7E/6E43: D0 28        BNE $6E6D
+7E/6E45: E6 19        INC $19
+7E/6E47: A0 B4 00     LDY #$00B4
+7E/6E4A: 84 15        STY $15
+7E/6E4C: A2 00 30     LDX #$3000
+7E/6E4F: A0 65 74     LDY #$7465
+7E/6E52: A9 08        LDA #$08
+7E/6E54: 20 3A 73     JSR $733A
+7E/6E57: A2 80 31     LDX #$3180
+7E/6E5A: A0 65 74     LDY #$7465
+7E/6E5D: A9 08        LDA #$08
+7E/6E5F: 20 3A 73     JSR $733A
+7E/6E62: A2 A0 31     LDX #$31A0
+7E/6E65: A0 65 74     LDY #$7465
+7E/6E68: A9 08        LDA #$08
+7E/6E6A: 20 3A 73     JSR $733A
+7E/6E6D: 20 97 6F     JSR $6F97
+7E/6E70: 20 4C 6F     JSR $6F4C
+7E/6E73: 60           RTS
+7E/6E74: A4 15        LDY $15
+7E/6E76: D0 02        BNE $6E7A
+7E/6E78: E6 19        INC $19
+7E/6E7A: 20 97 6F     JSR $6F97
+7E/6E7D: 20 4C 6F     JSR $6F4C
+7E/6E80: 60           RTS
+7E/6E81: A9 FF        LDA #$FF
+7E/6E83: 85 19        STA $19
+7E/6E85: 7B           TDC
+7E/6E86: 8D 00 02     STA $0200
+7E/6E89: 60           RTS
+
+7E/6E8A: AA           TAX
+7E/6E8B: 7C 8E 6E     JMP ($6E8E,X)
+
+7E/6E8E:              .DW $6E92, $6E97
+
+7E/6E92: A6 1D        LDX $1D
+7E/6E94: FE 00 3A     INC $3A00,X
+7E/6E97: A6 1D        LDX $1D
+7E/6E99: BD 00 36     LDA $3600,X
+7E/6E9C: D0 39        BNE $6ED7
+7E/6E9E: BC 00 39     LDY $3900,X
+7E/6EA1: 5A           PHY
+7E/6EA2: A9 00        LDA #$00
+7E/6EA4: A0 DB 76     LDY #$76DB
+7E/6EA7: 20 DC 74     JSR $74DC
+7E/6EAA: 7A           PLY
+7E/6EAB: C2 20        REP #$20
+7E/6EAD: A9 19 71     LDA #$7119
+7E/6EB0: 9D 00 35     STA $3500,X
+7E/6EB3: E2 20        SEP #$20
+7E/6EB5: B9 E9 6E     LDA $6EE9,Y
+7E/6EB8: 9D 01 33     STA $3301,X
+7E/6EBB: C8           INY
+7E/6EBC: B9 E9 6E     LDA $6EE9,Y
+7E/6EBF: 9D 01 34     STA $3401,X
+7E/6EC2: C8           INY
+7E/6EC3: C0 14 00     CPY #$0014
+7E/6EC6: F0 16        BEQ $6EDE
+7E/6EC8: A6 1D        LDX $1D
+7E/6ECA: C2 20        REP #$20
+7E/6ECC: 98           TYA
+7E/6ECD: 9D 00 39     STA $3900,X
+7E/6ED0: E2 20        SEP #$20
+7E/6ED2: A9 10        LDA #$10
+7E/6ED4: 9D 00 36     STA $3600,X
+7E/6ED7: A6 1D        LDX $1D
+7E/6ED9: DE 00 36     DEC $3600,X
+7E/6EDC: 38           SEC
+7E/6EDD: 60           RTS
+7E/6EDE: A2 80 31     LDX #$3180
+7E/6EE1: A0 9D 71     LDY #$719D
+7E/6EE4: 20 24 73     JSR $7324
+7E/6EE7: 18           CLC
+7E/6EE8: 60           RTS
+
+7E/6EE9:              .DB $70, $9D, $74, $A0, $78, $9E, $7C, $9D, $80, $9C
+7E/6EF3:              .DB $84, $9F, $88, $A0, $8C, $9F, $90, $A4, $94, $A5
+
+7E/6EFD: AA           TAX
+7E/6EFE: 7C 01 6F     JMP ($6F01,X)
+
+7E/6F01:              .DW $6F05, $6F15
+
+7E/6F05: A6 1D        LDX $1D
+7E/6F07: FE 00 3A     INC $3A00,X
+7E/6F0A: 20 5F 75     JSR $755F
+7E/6F0D: C2 20        REP #$20
+7E/6F0F: A9 94 02     LDA #$0294
+7E/6F12: 9D 00 39     STA $3900,X
+7E/6F15: A6 1D        LDX $1D
+7E/6F17: BC 00 39     LDY $3900,X
+7E/6F1A: F0 2B        BEQ $6F47
+7E/6F1C: BC 00 36     LDY $3600,X
+7E/6F1F: D0 17        BNE $6F38
+7E/6F21: C2 21        REP #$21
+7E/6F23: BD 00 33     LDA $3300,X
+7E/6F26: 7D 00 37     ADC $3700,X
+7E/6F29: 9D 00 33     STA $3300,X
+7E/6F2C: BD 00 34     LDA $3400,X
+7E/6F2F: 18           CLC
+7E/6F30: 7D 00 38     ADC $3800,X
+7E/6F33: 9D 00 34     STA $3400,X
+7E/6F36: E2 20        SEP #$20
+7E/6F38: C2 20        REP #$20
+7E/6F3A: DE 00 39     DEC $3900,X
+7E/6F3D: BD 00 36     LDA $3600,X
+7E/6F40: F0 03        BEQ $6F45
+7E/6F42: DE 00 36     DEC $3600,X
+7E/6F45: E2 20        SEP #$20
+7E/6F47: 20 8D 75     JSR $758D
+7E/6F4A: 38           SEC
+7E/6F4B: 60           RTS
+7E/6F4C: 20 83 6F     JSR $6F83
+7E/6F4F: 29 1F        AND #$1F
+7E/6F51: D0 27        BNE $6F7A
+7E/6F53: A9 00        LDA #$00
+7E/6F55: A0 5A 70     LDY #$705A
+7E/6F58: 20 DC 74     JSR $74DC
+7E/6F5B: C2 20        REP #$20
+7E/6F5D: A9 F6 70     LDA #$70F6
+7E/6F60: 9D 00 35     STA $3500,X
+7E/6F63: E2 20        SEP #$20
+7E/6F65: DA           PHX
+7E/6F66: 20 83 6F     JSR $6F83
+7E/6F69: 29 03        AND #$03
+7E/6F6B: 0A           ASL
+7E/6F6C: A8           TAY
+7E/6F6D: FA           PLX
+7E/6F6E: B9 7B 6F     LDA $6F7B,Y
+7E/6F71: 9D 01 33     STA $3301,X
+7E/6F74: B9 7C 6F     LDA $6F7C,Y
+7E/6F77: 9D 01 34     STA $3401,X
+7E/6F7A: 60           RTS
+
+7E/6F7B:              .DB $72, $9A, $7A, $92, $62, $AA, $52, $BA
+
+7E/6F83: 7B           TDC
+7E/6F84: E6 34        INC $34
+7E/6F86: A5 34        LDA $34
+7E/6F88: AA           TAX
+7E/6F89: BF 00 FD C0  LDA $C0FD00,X
+7E/6F8D: 85 35        STA $35
+7E/6F8F: AA           TAX
+7E/6F90: BF 00 FD C0  LDA $C0FD00,X
+7E/6F94: 65 35        ADC $35
+7E/6F96: 60           RTS
+7E/6F97: 20 83 6F     JSR $6F83
+7E/6F9A: 29 07        AND #$07
+7E/6F9C: D0 2A        BNE $6FC8
+7E/6F9E: A9 00        LDA #$00
+7E/6FA0: A0 5A 70     LDY #$705A
+7E/6FA3: 20 DC 74     JSR $74DC
+7E/6FA6: C2 20        REP #$20
+7E/6FA8: A9 DA 70     LDA #$70DA
+7E/6FAB: 9D 00 35     STA $3500,X
+7E/6FAE: E2 20        SEP #$20
+7E/6FB0: DA           PHX
+7E/6FB1: 20 83 6F     JSR $6F83
+7E/6FB4: FA           PLX
+7E/6FB5: 29 3F        AND #$3F
+7E/6FB7: 69 68        ADC #$68
+7E/6FB9: 9D 01 33     STA $3301,X
+7E/6FBC: DA           PHX
+7E/6FBD: 20 83 6F     JSR $6F83
+7E/6FC0: FA           PLX
+7E/6FC1: 29 3F        AND #$3F
+7E/6FC3: 69 98        ADC #$98
+7E/6FC5: 9D 01 34     STA $3401,X
+7E/6FC8: 60           RTS
+7E/6FC9: 20 83 6F     JSR $6F83
+7E/6FCC: 29 0F        AND #$0F
+7E/6FCE: D0 2A        BNE $6FFA
+7E/6FD0: A9 00        LDA #$00
+7E/6FD2: A0 5A 70     LDY #$705A
+7E/6FD5: 20 DC 74     JSR $74DC
+7E/6FD8: C2 20        REP #$20
+7E/6FDA: A9 42 71     LDA #$7142
+7E/6FDD: 9D 00 35     STA $3500,X
+7E/6FE0: E2 20        SEP #$20
+7E/6FE2: DA           PHX
+7E/6FE3: 20 83 6F     JSR $6F83
+7E/6FE6: FA           PLX
+7E/6FE7: 29 1F        AND #$1F
+7E/6FE9: 69 68        ADC #$68
+7E/6FEB: 9D 01 33     STA $3301,X
+7E/6FEE: DA           PHX
+7E/6FEF: 20 83 6F     JSR $6F83
+7E/6FF2: FA           PLX
+7E/6FF3: 29 1F        AND #$1F
+7E/6FF5: 69 98        ADC #$98
+7E/6FF7: 9D 01 34     STA $3401,X
+7E/6FFA: 60           RTS
+7E/6FFB: A0 00 E9     LDY #$E900      ; source = $ECE900 (world getting torn apart graphics)
+7E/6FFE: 84 F3        STY $F3
+7E/7000: A9 EC        LDA #$EC
+7E/7002: 85 F5        STA $F5
+7E/7004: A0 00 00     LDY #$0000      ; destination = $7F0000
+7E/7007: 84 F6        STY $F6
+7E/7009: A9 7F        LDA #$7F
+7E/700B: 85 F8        STA $F8
+7E/700D: 22 6D FF C2  JSL $C2FF6D     ; decompress
+7E/7011: A0 00 00     LDY #$0000
+7E/7014: 84 E7        STY $E7
+7E/7016: A9 7F        LDA #$7F
+7E/7018: 85 E9        STA $E9
+7E/701A: 64 ED        STZ $ED
+7E/701C: 64 EE        STZ $EE
+7E/701E: A0 E0 0F     LDY #$0FE0
+7E/7021: 84 EB        STY $EB
+7E/7023: A0 00 30     LDY #$3000
+7E/7026: 20 18 7A     JSR $7A18
+7E/7029: A0 E0 0F     LDY #$0FE0
+7E/702C: 84 E7        STY $E7
+7E/702E: A9 7F        LDA #$7F
+7E/7030: 85 E9        STA $E9
+7E/7032: 64 ED        STZ $ED
+7E/7034: 64 EE        STZ $EE
+7E/7036: A0 00 07     LDY #$0700
+7E/7039: 84 EB        STY $EB
+7E/703B: A0 00 00     LDY #$0000
+7E/703E: 20 18 7A     JSR $7A18
+7E/7041: A0 E0 16     LDY #$16E0
+7E/7044: 84 E7        STY $E7
+7E/7046: A9 7F        LDA #$7F
+7E/7048: 85 E9        STA $E9
+7E/704A: 64 ED        STZ $ED
+7E/704C: 64 EE        STZ $EE
+7E/704E: A0 E0 0D     LDY #$0DE0
+7E/7051: 84 EB        STY $EB
+7E/7053: A0 00 60     LDY #$6000
+7E/7056: 20 18 7A     JSR $7A18
+7E/7059: 60           RTS
+
+7E/705A: AA           TAX
+7E/705B: 7C 5E 70     JMP ($705E,X)
+
+7E/705E:              .DW $7062, $706A
+
+7E/7062: A6 1D        LDX $1D
+7E/7064: FE 00 3A     INC $3A00,X
+7E/7067: 20 5F 75     JSR $755F
+7E/706A: A6 1D        LDX $1D
+7E/706C: BD 01 3B     LDA $3B01,X
+7E/706F: C9 FE        CMP #$FE
+7E/7071: F0 05        BEQ $7078
+7E/7073: 20 8D 75     JSR $758D
+7E/7076: 38           SEC
+7E/7077: 60           RTS
+7E/7078: 18           CLC
+7E/7079: 60           RTS
+
+7E/707A:              .DW $707D \ .DB $FE
+7E/707D:              .DB $0A
+                      .DB $90, $00 \ .DW $3812
+                      .DB $A0, $00 \ .DW $3814
+                      .DB $B0, $00 \ .DW $3816
+                      .DB $80, $10 \ .DW $3830
+                      .DB $90, $10 \ .DW $3832
+                      .DB $A0, $10 \ .DW $3834
+                      .DB $B0, $10 \ .DW $3836
+                      .DB $80, $20 \ .DW $3850
+                      .DB $90, $20 \ .DW $3852
+                      .DB $A0, $20 \ .DW $3854
+
+7E/70A6:              .DW $70A9 \ .DB $FE
+7E/70A9:              .DB $0C
+                      .DB $80, $18 \ .DW $3810
+                      .DB $90, $00 \ .DW $3818
+                      .DB $A0, $00 \ .DW $381A
+                      .DB $B0, $00 \ .DW $381C
+                      .DB $C0, $00 \ .DW $381E
+                      .DB $90, $10 \ .DW $3838
+                      .DB $A0, $10 \ .DW $383A
+                      .DB $B0, $10 \ .DW $383C
+                      .DB $C0, $10 \ .DW $383E
+                      .DB $A0, $20 \ .DW $385A
+                      .DB $B0, $20 \ .DW $385C
+                      .DB $C0, $20 \ .DW $385E
+
+7E/70DA:              .DW $70E7 \ .DB $08
+                      .DW $70EC \ .DB $08
+                      .DW $70F1 \ .DB $08
+                      .DW $70E6 \ .DB $FE
+
+7E/70E6:              .DB $00
+7E/70E7:              .DB $01
+                      .DB $00, $00 \ .DW $3A00
+7E/70EC:              .DB $01
+                      .DB $00, $00 \ .DW $3A01
+7E/70F1:              .DB $01
+                      .DB $00, $00 \ .DW $3A02
+
+7E/70F6:              .DW $7102 \ .DB $08
+                      .DW $7107 \ .DB $08
+                      .DW $710C \ .DB $08
+                      .DW $710C \ .DB $FE
+
+7E/7102:              .DB $01
+                      .DB $04, $04 \ .DW $3A03
+7E/7107:              .DB $01
+                      .DB $02, $02 \ .DW $3A04
+7E/710C:              .DB $03
+                      .DB $00, $00 \ .DW $3A05
+                      .DB $08, $00 \ .DW $3A06
+                      .DB $00, $08 \ .DW $3A07
+
+7E/7119:              .DW $712E \ .DB $08
+                      .DW $7133 \ .DB $08
+                      .DW $7138 \ .DB $08
+                      .DW $713D \ .DB $08
+                      .DW $7138 \ .DB $08
+                      .DW $7133 \ .DB $08
+                      .DW $712E \ .DB $FF
+
+7E/712E:              .DB $01
+                      .DB $00, $00 \ .DW $3A08
+7E/7133:              .DB $01
+                      .DB $00, $00 \ .DW $3A09
+7E/7138:              .DB $01
+                      .DB $00, $00 \ .DW $3A0A
+7E/713D:              .DB $01
+                      .DB $00, $00 \ .DW $3A0B
+
+7E/7142:              .DW $7151 \ .DB $08
+                      .DW $7156 \ .DB $08
+                      .DW $715F \ .DB $08
+                      .DW $716C \ .DB $08
+                      .DW $716C \ .DB $FE
+
+7E/7151:              .DB $01
+                      .DB $00, $00 \ .DW $3A0C
+7E/7156:              .DB $02
+                      .DB $00, $00 \ .DW $3A0C
+                      .DB $08, $00 \ .DW $3A0D
+7E/715F:              .DB $03
+                      .DB $00, $00 \ .DW $3A0C
+                      .DB $08, $00 \ .DW $3A0D
+                      .DB $10, $00 \ .DW $3A0E
+7E/716C:              .DB $03
+                      .DB $00, $00 \ .DW $3A0C
+                      .DB $08, $00 \ .DW $3A0D
+                      .DB $10, $00 \ .DW $3A0E
+                      .DB $18, $00 \ .DW $3A0F
+
+; planet palette (blue)
+7E/717D:              .DW $1CE7, $7BBD, $777A, $7758, $7317, $6ED4, $668F, $624D
+7E/718D:              .DW $59E8, $4D86, $3D25, $30E3, $24A3, $1C82, $1862, $1042
+
+; land palette (green with red edges)
+7E/719D:              .DW $0000, $26BF, $01FF, $4295, $3632, $3211, $2DF0, $29CF
+7E/71AD:              .DW $21AE, $1D8D, $194B, $1509, $10C8, $0CA6, $0159, $00B2
+
+; land palette (green)
+7E/71BD:              .DW $0000, $29CF, $21AE, $4295, $3632, $3211, $2DF0, $29CF
+7E/71CD:              .DW $21AE, $1D8D, $194B, $1509, $10C8, $0CA6, $29CF, $21AE
+
+; explosion palette (red)
+7E/71DD:              .DW $0000, $477F, $26BF, $01FF, $0159, $00B2, $0000, $0000
+7E/71ED:              .DW $0000, $0000, $0000, $0000, $0000, $0000, $0000, $0000
+
+; [  ]
+
+title_vsync:
+7E/71FD: A9 81        LDA #$81
+7E/71FF: 8F 00 42 00  STA $004200
+7E/7203: 85 17        STA $17
+7E/7205: 58           CLI
+7E/7206: A5 17        LDA $17
+7E/7208: D0 FC        BNE $7206
+7E/720A: 78           SEI
+7E/720B: A5 32        LDA $32
+7E/720D: 8F 00 21 00  STA $002100
+7E/7211: A5 31        LDA $31
+7E/7213: 8F 0C 42 00  STA $00420C
+7E/7217: 20 1B 72     JSR $721B
+7E/721A: 60           RTS
+
+; [  ]
+
+joy_get_loacl:
+7E/721B: C2 20        REP #$20
+7E/721D: A5 08        LDA $08
+7E/721F: 49 FF FF     EOR #$FFFF
+7E/7222: 25 04        AND $04
+7E/7224: 85 06        STA $06
+7E/7226: A4 04        LDY $04
+7E/7228: 84 08        STY $08
+7E/722A: AF 18 42 00  LDA $004218
+7E/722E: 85 04        STA $04
+7E/7230: E2 20        SEP #$20
+7E/7232: 60           RTS
+
+; [ cinematic nmi ]
+
+title_nmi:
+7E/7233: 08           PHP
+7E/7234: C2 30        REP #$30
+7E/7236: 48           PHA
+7E/7237: DA           PHX
+7E/7238: 5A           PHY
+7E/7239: 8B           PHB
+7E/723A: 0B           PHD
+7E/723B: E2 20        SEP #$20
+7E/723D: AD 10 42     LDA $4210
+7E/7240: A9 00        LDA #$00
+7E/7242: 48           PHA
+7E/7243: AB           PLB
+7E/7244: A2 00 00     LDX #$0000
+7E/7247: DA           PHX
+7E/7248: 2B           PLD
+7E/7249: A5 17        LDA $17
+7E/724B: F0 0C        BEQ $7259
+7E/724D: 20 65 72     JSR $7265
+7E/7250: A4 15        LDY $15
+7E/7252: F0 03        BEQ $7257
+7E/7254: 88           DEY
+7E/7255: 84 15        STY $15
+7E/7257: E6 18        INC $18
+7E/7259: 64 17        STZ $17
+7E/725B: C2 30        REP #$30
+7E/725D: 2B           PLD
+7E/725E: AB           PLB
+7E/725F: 7A           PLY
+7E/7260: FA           PLX
+7E/7261: 68           PLA
+7E/7262: 28           PLP
+7E/7263: 40           RTI
+
+; [ cinematic irq ]
+
+title_irq:
+7E/7264: 40           RTI
+
+; [  ]
+
+title_nmi_main:
+7E/7265: 9C 0C 42     STZ $420C
+7E/7268: 9C 0B 42     STZ $420B
+7E/726B: A5 25        LDA $25
+7E/726D: 8D 0D 21     STA $210D
+7E/7270: A5 26        LDA $26
+7E/7272: 8D 0D 21     STA $210D
+7E/7275: A5 27        LDA $27
+7E/7277: 8D 0E 21     STA $210E
+7E/727A: A5 28        LDA $28
+7E/727C: 8D 0E 21     STA $210E
+7E/727F: A5 29        LDA $29
+7E/7281: 8D 0F 21     STA $210F
+7E/7284: A5 2A        LDA $2A
+7E/7286: 8D 0F 21     STA $210F
+7E/7289: A5 2B        LDA $2B
+7E/728B: 8D 10 21     STA $2110
+7E/728E: A5 2C        LDA $2C
+7E/7290: 8D 10 21     STA $2110
+7E/7293: A5 2D        LDA $2D
+7E/7295: 8D 11 21     STA $2111
+7E/7298: A5 2E        LDA $2E
+7E/729A: 8D 11 21     STA $2111
+7E/729D: A5 2F        LDA $2F
+7E/729F: 8D 12 21     STA $2112
+7E/72A2: A5 30        LDA $30
+7E/72A4: 8D 12 21     STA $2112
+7E/72A7: 20 B0 72     JSR $72B0
+7E/72AA: 20 FE 72     JSR $72FE
+7E/72AD: 4C D5 72     JMP $72D5
+
+; [  ]
+
+oam_set_local:
+7E/72B0: A6 00        LDX $00
+7E/72B2: 8E 02 21     STX $2102
+7E/72B5: 8A           TXA
+7E/72B6: 8D 04 43     STA $4304
+7E/72B9: A9 02        LDA #$02
+7E/72BB: 8D 00 43     STA $4300
+7E/72BE: A9 04        LDA #$04
+7E/72C0: 8D 01 43     STA $4301
+7E/72C3: A0 00 03     LDY #$0300
+7E/72C6: 8C 02 43     STY $4302
+7E/72C9: A0 20 02     LDY #$0220
+7E/72CC: 8C 05 43     STY $4305
+7E/72CF: A9 01        LDA #$01
+7E/72D1: 8D 0B 42     STA $420B
+7E/72D4: 60           RTS
+
+; [  ]
+
+stddma_set_local:
+7E/72D5: A4 10        LDY $10
+7E/72D7: C0 FF FF     CPY #$FFFF
+7E/72DA: F0 21        BEQ $72FD
+7E/72DC: 8C 16 21     STY $2116
+7E/72DF: A9 01        LDA #$01
+7E/72E1: 8D 00 43     STA $4300
+7E/72E4: A9 18        LDA #$18
+7E/72E6: 8D 01 43     STA $4301
+7E/72E9: A4 12        LDY $12
+7E/72EB: 8C 02 43     STY $4302
+7E/72EE: A5 14        LDA $14
+7E/72F0: 8D 04 43     STA $4304
+7E/72F3: A4 0E        LDY $0E
+7E/72F5: 8C 05 43     STY $4305
+7E/72F8: A9 01        LDA #$01
+7E/72FA: 8D 0B 42     STA $420B
+7E/72FD: 60           RTS
+
+; [  ]
+
+coldma_set_local:
+7E/72FE: A5 00        LDA $00
+7E/7300: 8D 21 21     STA $2121
+7E/7303: A9 02        LDA #$02
+7E/7305: 8D 00 43     STA $4300
+7E/7308: A9 22        LDA #$22
+7E/730A: 8D 01 43     STA $4301
+7E/730D: A0 00 30     LDY #$3000
+7E/7310: 8C 02 43     STY $4302
+7E/7313: A9 7E        LDA #$7E
+7E/7315: 8D 04 43     STA $4304
+7E/7318: A0 00 02     LDY #$0200
+7E/731B: 8C 05 43     STY $4305
+7E/731E: A9 01        LDA #$01
+7E/7320: 8D 0B 42     STA $420B
+7E/7323: 60           RTS
+
+; [ Load Color Palette ]
+
+title_pal_set:
+7E/7324: 86 E7        STX $E7
+7E/7326: 84 EB        STY $EB
+7E/7328: A4 00        LDY $00
+7E/732A: C2 20        REP #$20
+7E/732C: B1 EB        LDA ($EB),Y
+7E/732E: 91 E7        STA ($E7),Y
+7E/7330: C8           INY
+7E/7331: C8           INY
+7E/7332: C0 20 00     CPY #$0020
+7E/7335: D0 F5        BNE $732C
+7E/7337: E2 20        SEP #$20
+7E/7339: 60           RTS
+
+; [ Create Color Palette Thread ]
+
+; +X =
+; +Y =
+;  A =
+
+title_fade_set:
+7E/733A: 48           PHA
+7E/733B: 86 E7        STX $E7
+7E/733D: 84 EB        STY $EB
+7E/733F: A9 00        LDA #$00
+7E/7341: A0 5A 73     LDY #$735A
+7E/7344: 20 DC 74     JSR $74DC
+7E/7347: 68           PLA
+7E/7348: 9D 01 39     STA $3901,X
+7E/734B: C2 20        REP #$20
+7E/734D: A5 E7        LDA $E7
+7E/734F: 9D 00 33     STA $3300,X
+7E/7352: A5 EB        LDA $EB
+7E/7354: 9D 00 34     STA $3400,X
+7E/7357: E2 20        SEP #$20
+7E/7359: 60           RTS
+
+fade_task_tcol:
+7E/735A: AA           TAX
+7E/735B: 7C 5E 73     JMP ($735E,X)
+
+7E/735E:              .DW $7362, $7371
+
+7E/7362: A6 1D        LDX $1D
+7E/7364: A9 1F        LDA #$1F
+7E/7366: 9D 00 36     STA $3600,X
+7E/7369: 9E 01 36     STZ $3601,X
+7E/736C: FE 00 3A     INC $3A00,X
+7E/736F: 38           SEC
+7E/7370: 60           RTS
+
+7E/7371: A6 1D        LDX $1D
+7E/7373: BD 00 39     LDA $3900,X
+7E/7376: D0 2B        BNE $73A3
+7E/7378: BD 01 39     LDA $3901,X
+7E/737B: 9D 00 39     STA $3900,X
+7E/737E: C2 20        REP #$20
+7E/7380: BD 00 33     LDA $3300,X
+7E/7383: 85 E0        STA $E0
+7E/7385: BD 00 34     LDA $3400,X
+7E/7388: 85 E3        STA $E3
+7E/738A: BD 00 36     LDA $3600,X
+7E/738D: 85 F1        STA $F1
+7E/738F: 20 A8 73     JSR $73A8
+7E/7392: E2 20        SEP #$20
+7E/7394: AE 1D 00     LDX $001D
+7E/7397: BD 00 36     LDA $3600,X
+7E/739A: F0 05        BEQ $73A1
+7E/739C: DE 00 36     DEC $3600,X
+7E/739F: D0 02        BNE $73A3
+7E/73A1: 18           CLC
+7E/73A2: 60           RTS
+7E/73A3: DE 00 39     DEC $3900,X
+7E/73A6: 38           SEC
+7E/73A7: 60           RTS
+
+p_fade_1pal_LL006:
+7E/73A8: A2 10 00     LDX #$0010
+7E/73AB: A4 00        LDY $00
+7E/73AD: B1 E0        LDA ($E0),Y
+7E/73AF: 85 E7        STA $E7
+7E/73B1: B1 E3        LDA ($E3),Y
+7E/73B3: 85 E9        STA $E9
+7E/73B5: 20 C2 73     JSR $73C2
+7E/73B8: A5 E7        LDA $E7
+7E/73BA: 91 E0        STA ($E0),Y
+7E/73BC: C8           INY
+7E/73BD: C8           INY
+7E/73BE: CA           DEX
+7E/73BF: D0 EC        BNE $73AD
+7E/73C1: 60           RTS
+
+7E/73C2: A5 E7        LDA $E7
+7E/73C4: 29 1F 00     AND #$001F
+7E/73C7: 85 EB        STA $EB
+7E/73C9: A5 E9        LDA $E9
+7E/73CB: 29 1F 00     AND #$001F
+7E/73CE: 38           SEC
+7E/73CF: E5 EB        SBC $EB
+7E/73D1: F0 0C        BEQ $73DF
+7E/73D3: 90 08        BCC $73DD
+7E/73D5: C5 F1        CMP $F1
+7E/73D7: 90 06        BCC $73DF
+7E/73D9: E6 EB        INC $EB
+7E/73DB: 80 02        BRA $73DF
+7E/73DD: C6 EB        DEC $EB
+7E/73DF: A5 E7        LDA $E7
+7E/73E1: 29 E0 03     AND #$03E0
+7E/73E4: 85 ED        STA $ED
+7E/73E6: A5 E9        LDA $E9
+7E/73E8: 29 E0 03     AND #$03E0
+7E/73EB: 38           SEC
+7E/73EC: E5 ED        SBC $ED
+7E/73EE: F0 1C        BEQ $740C
+7E/73F0: 90 12        BCC $7404
+7E/73F2: 0A           ASL
+7E/73F3: 0A           ASL
+7E/73F4: 0A           ASL
+7E/73F5: EB           XBA
+7E/73F6: C5 F1        CMP $F1
+7E/73F8: 90 12        BCC $740C
+7E/73FA: 18           CLC
+7E/73FB: A5 ED        LDA $ED
+7E/73FD: 69 20 00     ADC #$0020
+7E/7400: 85 ED        STA $ED
+7E/7402: 80 08        BRA $740C
+7E/7404: A5 ED        LDA $ED
+7E/7406: 38           SEC
+7E/7407: E9 20 00     SBC #$0020
+7E/740A: 85 ED        STA $ED
+7E/740C: A5 E7        LDA $E7
+7E/740E: 29 00 7C     AND #$7C00
+7E/7411: 85 EF        STA $EF
+7E/7413: A5 E9        LDA $E9
+7E/7415: 29 00 7C     AND #$7C00
+7E/7418: 38           SEC
+7E/7419: E5 EF        SBC $EF
+7E/741B: F0 1F        BEQ $743C
+7E/741D: 90 15        BCC $7434
+7E/741F: E2 20        SEP #$20
+7E/7421: EB           XBA
+7E/7422: 4A           LSR
+7E/7423: 4A           LSR
+7E/7424: C2 20        REP #$20
+7E/7426: C5 F1        CMP $F1
+7E/7428: 90 12        BCC $743C
+7E/742A: 18           CLC
+7E/742B: A5 EF        LDA $EF
+7E/742D: 69 00 04     ADC #$0400
+7E/7430: 85 EF        STA $EF
+7E/7432: 80 08        BRA $743C
+7E/7434: A5 EF        LDA $EF
+7E/7436: 38           SEC
+7E/7437: E9 00 04     SBC #$0400
+7E/743A: 85 EF        STA $EF
+7E/743C: A5 EB        LDA $EB
+7E/743E: 05 ED        ORA $ED
+7E/7440: 05 EF        ORA $EF
+7E/7442: 85 E7        STA $E7
+7E/7444: 60           RTS
+
+7E/7445:              .DW $0000, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF
+7E/7455:              .DW $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF, $7FFF
+
+7E/7465:              .DW $0000, $0000, $0000, $0000, $0000, $0000, $0000, $0000
+7E/7475:              .DW $0000, $0000, $0000, $0000, $0000, $0000, $0000, $0000
+
+; [ reset threads ]
+
+title_task_init:
+7E/7485: A6 00        LDX $00
+7E/7487: 86 1D        STX $1D
+7E/7489: 86 1F        STX $1F
+7E/748B: C2 20        REP #$20
+7E/748D: 20 B7 74     JSR $74B7
+7E/7490: E2 10        SEP #$10
+7E/7492: 7B           TDC
+7E/7493: AA           TAX
+7E/7494: 9E 00 32     STZ $3200,X
+7E/7497: 9E 00 3A     STZ $3A00,X
+7E/749A: 9E 00 3C     STZ $3C00,X
+7E/749D: 9E 00 33     STZ $3300,X
+7E/74A0: 9E 00 34     STZ $3400,X
+7E/74A3: 9E 00 37     STZ $3700,X
+7E/74A6: 9E 00 38     STZ $3800,X
+7E/74A9: 9E 00 39     STZ $3900,X
+7E/74AC: E8           INX
+7E/74AD: E8           INX
+7E/74AE: E0 00        CPX #$00
+7E/74B0: D0 E2        BNE $7494
+7E/74B2: E2 20        SEP #$20
+7E/74B4: C2 10        REP #$10
+7E/74B6: 60           RTS
+
+; [ reset sprite data ]
+
+7E/74B7: 7B           TDC
+7E/74B8: AA           TAX
+7E/74B9: A9 01 E0     LDA #$E001
+7E/74BC: 9D 00 03     STA $0300,X
+7E/74BF: E8           INX
+7E/74C0: E8           INX
+7E/74C1: A9 01 00     LDA #$0001
+7E/74C4: 9D 00 03     STA $0300,X
+7E/74C7: E8           INX
+7E/74C8: E8           INX
+7E/74C9: E0 00 02     CPX #$0200
+7E/74CC: D0 EB        BNE $74B9
+7E/74CE: A4 00        LDY $00
+7E/74D0: 98           TYA
+7E/74D1: 99 00 05     STA $0500,Y
+7E/74D4: C8           INY
+7E/74D5: C8           INY
+7E/74D6: C0 20 00     CPY #$0020
+7E/74D9: D0 F6        BNE $74D1
+7E/74DB: 60           RTS
+
+title_task_link:
+7E/74DC: 20 E9 74     JSR $74E9
+7E/74DF: E2 20        SEP #$20
+7E/74E1: A5 1D        LDA $1D
+7E/74E3: 9D 01 3C     STA $3C01,X
+7E/74E6: E6 1F        INC $1F
+7E/74E8: 60           RTS
+
+buf_calc_local:
+7E/74E9: EB           XBA
+7E/74EA: A9 00        LDA #$00
+7E/74EC: EB           XBA
+7E/74ED: 0A           ASL
+7E/74EE: 0A           ASL
+7E/74EF: 0A           ASL
+7E/74F0: 0A           ASL
+7E/74F1: 0A           ASL
+7E/74F2: C2 20        REP #$20
+7E/74F4: AA           TAX
+7E/74F5: BD 00 32     LDA $3200,X
+7E/74F8: D0 05        BNE $74FF
+7E/74FA: 98           TYA
+7E/74FB: 9D 00 32     STA $3200,X
+7E/74FE: 60           RTS
+7E/74FF: E8           INX
+7E/7500: E8           INX
+7E/7501: E0 00 01     CPX #$0100
+7E/7504: D0 EF        BNE $74F5
+7E/7506: CA           DEX
+7E/7507: CA           DEX
+7E/7508: 98           TYA
+7E/7509: 9D 00 32     STA $3200,X
+7E/750C: 80 FE        BRA $750C
+7E/750E: 60           RTS
+
+title_task_exec:
+7E/750F: A2 00 03     LDX #$0300
+7E/7512: 86 0A        STX $0A
+7E/7514: A2 00 05     LDX #$0500
+7E/7517: 86 0C        STX $0C
+7E/7519: A9 03        LDA #$03
+7E/751B: 85 23        STA $23
+7E/751D: 64 24        STZ $24
+7E/751F: A2 80 00     LDX #$0080
+7E/7522: 86 21        STX $21
+7E/7524: A6 00        LDX $00
+7E/7526: C2 20        REP #$20
+7E/7528: BD 00 32     LDA $3200,X
+7E/752B: F0 22        BEQ $754F
+7E/752D: 86 1D        STX $1D
+7E/752F: DA           PHX
+7E/7530: 85 1B        STA $1B
+7E/7532: E2 20        SEP #$20
+7E/7534: 7B           TDC
+7E/7535: BD 00 3A     LDA $3A00,X
+7E/7538: 0A           ASL
+7E/7539: 20 5C 75     JSR $755C
+7E/753C: C2 20        REP #$20
+7E/753E: FA           PLX
+7E/753F: B0 0E        BCS $754F
+7E/7541: 9E 00 32     STZ $3200,X
+7E/7544: 9E 00 3A     STZ $3A00,X
+7E/7547: 9E 00 3C     STZ $3C00,X
+7E/754A: 9E 00 39     STZ $3900,X
+7E/754D: C6 1F        DEC $1F
+7E/754F: E8           INX
+7E/7550: E8           INX
+7E/7551: E0 00 01     CPX #$0100
+7E/7554: D0 D2        BNE $7528
+7E/7556: 20 8F 76     JSR $768F
+7E/7559: E2 20        SEP #$20
+7E/755B: 60           RTS
+
+7E/755C: 6C 1B 00     JMP ($001B)
+
+7E/755F: 7B           TDC
+7E/7560: 9D 00 3B     STA $3B00,X
+7E/7563: C2 20        REP #$20
+7E/7565: BD 00 35     LDA $3500,X
+7E/7568: 85 EB        STA $EB
+7E/756A: E2 20        SEP #$20
+7E/756C: A0 02 00     LDY #$0002
+7E/756F: B1 EB        LDA ($EB),Y
+7E/7571: 9D 01 3B     STA $3B01,X
+7E/7574: 60           RTS
+
+7E/7575: DA           PHX
+7E/7576: 20 93 75     JSR $7593
+7E/7579: E2 10        SEP #$10
+7E/757B: BD 00 3B     LDA $3B00,X
+7E/757E: A8           TAY
+7E/757F: C2 20        REP #$20
+7E/7581: B1 EB        LDA ($EB),Y
+7E/7583: C2 10        REP #$10
+7E/7585: A8           TAY
+7E/7586: E2 20        SEP #$20
+7E/7588: FA           PLX
+7E/7589: 20 24 73     JSR $7324
+7E/758C: 60           RTS
+
+; [  ]
+
+title_obj_put:
+7E/758D: 20 93 75     JSR $7593
+7E/7590: 4C DA 75     JMP $75DA
+
+; [  ]
+
+title_sp_anm_cmd:
+7E/7593: A6 1D        LDX $1D
+7E/7595: A4 00        LDY $00
+7E/7597: C2 20        REP #$20
+7E/7599: BD 00 35     LDA $3500,X
+7E/759C: 85 EB        STA $EB
+7E/759E: E2 20        SEP #$20
+7E/75A0: BD 01 3B     LDA $3B01,X
+7E/75A3: C9 FE        CMP #$FE
+7E/75A5: F0 22        BEQ $75C9
+7E/75A7: C9 FF        CMP #$FF
+7E/75A9: D0 08        BNE $75B3
+7E/75AB: 9E 00 3B     STZ $3B00,X
+7E/75AE: 20 CA 75     JSR $75CA
+7E/75B1: 80 ED        BRA $75A0
+7E/75B3: BD 01 3B     LDA $3B01,X
+7E/75B6: D0 0E        BNE $75C6
+7E/75B8: BD 00 3B     LDA $3B00,X
+7E/75BB: 18           CLC
+7E/75BC: 69 03        ADC #$03
+7E/75BE: 9D 00 3B     STA $3B00,X
+7E/75C1: 20 CA 75     JSR $75CA
+7E/75C4: 80 DA        BRA $75A0
+7E/75C6: DE 01 3B     DEC $3B01,X
+7E/75C9: 60           RTS
+
+; [  ]
+
+ttask_anm_timeget:
+7E/75CA: E2 10        SEP #$10
+7E/75CC: BD 00 3B     LDA $3B00,X
+7E/75CF: A8           TAY
+7E/75D0: C8           INY
+7E/75D1: C8           INY
+7E/75D2: B1 EB        LDA ($EB),Y
+7E/75D4: 9D 01 3B     STA $3B01,X
+7E/75D7: C2 10        REP #$10
+7E/75D9: 60           RTS
+
+; [  ]
+
+objcode_set_local:
+7E/75DA: E2 10        SEP #$10
+7E/75DC: BD 00 3B     LDA $3B00,X
+7E/75DF: A8           TAY
+7E/75E0: C2 20        REP #$20
+7E/75E2: B1 EB        LDA ($EB),Y
+7E/75E4: 85 E7        STA $E7
+7E/75E6: C8           INY
+7E/75E7: C8           INY
+7E/75E8: E2 20        SEP #$20
+7E/75EA: C2 10        REP #$10
+7E/75EC: A4 00        LDY $00
+7E/75EE: A5 21        LDA $21
+7E/75F0: F0 6A        BEQ $765C
+7E/75F2: B1 E7        LDA ($E7),Y
+7E/75F4: 85 E6        STA $E6
+7E/75F6: F0 64        BEQ $765C
+7E/75F8: C8           INY
+7E/75F9: B1 E7        LDA ($E7),Y
+7E/75FB: 85 E0        STA $E0
+7E/75FD: 10 12        BPL $7611
+7E/75FF: 7B           TDC
+7E/7600: A5 23        LDA $23
+7E/7602: AA           TAX
+7E/7603: BD 8B 76     LDA $768B,X
+7E/7606: 18           CLC
+7E/7607: 65 24        ADC $24
+7E/7609: 85 24        STA $24
+7E/760B: 92 0C        STA ($0C)
+7E/760D: A6 1D        LDX $1D
+7E/760F: 80 04        BRA $7615
+7E/7611: A5 24        LDA $24
+7E/7613: 92 0C        STA ($0C)
+7E/7615: A5 E0        LDA $E0
+7E/7617: 29 7F        AND #$7F
+7E/7619: 85 E0        STA $E0
+7E/761B: BD 01 3A     LDA $3A01,X
+7E/761E: 89 01        BIT #$01
+7E/7620: F0 0D        BEQ $762F
+7E/7622: 64 E1        STZ $E1
+7E/7624: C2 20        REP #$20
+7E/7626: A5 E0        LDA $E0
+7E/7628: 38           SEC
+7E/7629: E5 25        SBC $25
+7E/762B: 85 E0        STA $E0
+7E/762D: E2 20        SEP #$20
+7E/762F: 20 5D 76     JSR $765D
+7E/7632: C6 23        DEC $23
+7E/7634: 10 0A        BPL $7640
+7E/7636: A9 03        LDA #$03
+7E/7638: 85 23        STA $23
+7E/763A: 64 24        STZ $24
+7E/763C: C2 20        REP #$20
+7E/763E: E6 0C        INC $0C
+7E/7640: C2 20        REP #$20
+7E/7642: A5 E0        LDA $E0
+7E/7644: 92 0A        STA ($0A)
+7E/7646: E6 0A        INC $0A
+7E/7648: E6 0A        INC $0A
+7E/764A: A5 E2        LDA $E2
+7E/764C: 92 0A        STA ($0A)
+7E/764E: E6 0A        INC $0A
+7E/7650: E6 0A        INC $0A
+7E/7652: E2 20        SEP #$20
+7E/7654: C6 21        DEC $21
+7E/7656: F0 04        BEQ $765C
+7E/7658: C6 E6        DEC $E6
+7E/765A: D0 9D        BNE $75F9
+7E/765C: 60           RTS
+
+; [  ]
+
+set_data_local:
+7E/765D: A5 E0        LDA $E0
+7E/765F: 18           CLC
+7E/7660: 7D 01 33     ADC $3301,X
+7E/7663: 85 E0        STA $E0
+7E/7665: C8           INY
+7E/7666: B1 E7        LDA ($E7),Y
+7E/7668: 18           CLC
+7E/7669: 7D 01 34     ADC $3401,X
+7E/766C: 85 E1        STA $E1
+7E/766E: C8           INY
+7E/766F: B1 E7        LDA ($E7),Y
+7E/7671: 85 E2        STA $E2
+7E/7673: C8           INY
+7E/7674: BD 01 3A     LDA $3A01,X
+7E/7677: 89 02        BIT #$02
+7E/7679: F0 06        BEQ $7681
+7E/767B: B1 E7        LDA ($E7),Y
+7E/767D: 09 40        ORA #$40
+7E/767F: 80 02        BRA $7683
+7E/7681: B1 E7        LDA ($E7),Y
+7E/7683: 18           CLC
+7E/7684: 7D 00 3C     ADC $3C00,X
+7E/7687: 85 E3        STA $E3
+7E/7689: C8           INY
+7E/768A: 60           RTS
+
+7E/768B:              .DB $80, $20, $08, $02
+
+7E/768F: A4 21        LDY $21
+7E/7691: F0 10        BEQ $76A3
+7E/7693: A2 FC 01     LDX #$01FC
+7E/7696: A9 01 E0     LDA #$E001
+7E/7699: 9D 00 03     STA $0300,X
+7E/769C: CA           DEX
+7E/769D: CA           DEX
+7E/769E: CA           DEX
+7E/769F: CA           DEX
+7E/76A0: 88           DEY
+7E/76A1: D0 F6        BNE $7699
+7E/76A3: 60           RTS
+
+7E/76A4: A6 1D        LDX $1D
+7E/76A6: A4 00        LDY $00
+7E/76A8: C2 20        REP #$20
+7E/76AA: BD 00 35     LDA $3500,X
+7E/76AD: 85 EB        STA $EB
+7E/76AF: E2 20        SEP #$20
+7E/76B1: BD 01 3B     LDA $3B01,X
+7E/76B4: C9 FE        CMP #$FE
+7E/76B6: F0 22        BEQ $76DA
+7E/76B8: C9 FF        CMP #$FF
+7E/76BA: D0 08        BNE $76C4
+7E/76BC: 9E 00 3B     STZ $3B00,X
+7E/76BF: 20 CA 75     JSR $75CA
+7E/76C2: 80 ED        BRA $76B1
+7E/76C4: BD 01 3B     LDA $3B01,X
+7E/76C7: D0 0E        BNE $76D7
+7E/76C9: BD 00 3B     LDA $3B00,X
+7E/76CC: 18           CLC
+7E/76CD: 69 03        ADC #$03
+7E/76CF: 9D 00 3B     STA $3B00,X
+7E/76D2: 20 CA 75     JSR $75CA
+7E/76D5: 80 DA        BRA $76B1
+7E/76D7: DE 01 3B     DEC $3B01,X
+7E/76DA: 60           RTS
+
+title_obj_std_task:
+7E/76DB: AA           TAX
+7E/76DC: 7C DF 76     JMP ($76DF,X)
+
+7E/76DF:              .DW $76E3, $76EB
+
+7E/76E3: A6 1D        LDX $1D
+7E/76E5: FE 00 3A     INC $3A00,X
+7E/76E8: 20 5F 75     JSR $755F
+7E/76EB: A5 33        LDA $33
+7E/76ED: 89 40        BIT #$40
+7E/76EF: D0 1E        BNE $770F
+7E/76F1: A6 1D        LDX $1D
+7E/76F3: C2 21        REP #$21
+7E/76F5: BD 00 33     LDA $3300,X
+7E/76F8: 7D 00 37     ADC $3700,X
+7E/76FB: 9D 00 33     STA $3300,X
+7E/76FE: BD 00 34     LDA $3400,X
+7E/7701: 18           CLC
+7E/7702: 7D 00 38     ADC $3800,X
+7E/7705: 9D 00 34     STA $3400,X
+7E/7708: E2 20        SEP #$20
+7E/770A: 20 8D 75     JSR $758D
+7E/770D: 38           SEC
+7E/770E: 60           RTS
+
+7E/770F: 18           CLC
+7E/7710: 60           RTS
+
+; [  ]
+
+title_ppu_init:
+7E/7711: 8B           PHB
+7E/7712: A9 00        LDA #$00
+7E/7714: 48           PHA
+7E/7715: AB           PLB
+7E/7716: 7B           TDC
+7E/7717: A8           TAY
+7E/7718: 8C 81 21     STY $2181
+7E/771B: 8C 02 21     STY $2102
+7E/771E: 8D 04 21     STA $2104
+7E/7721: 8D 04 21     STA $2104
+7E/7724: 8D 06 21     STA $2106
+7E/7727: 8D 0C 42     STA $420C
+7E/772A: 8D 0B 42     STA $420B
+7E/772D: 8D 0D 21     STA $210D
+7E/7730: 8D 0D 21     STA $210D
+7E/7733: 8D 0E 21     STA $210E
+7E/7736: 8D 0E 21     STA $210E
+7E/7739: 8D 0F 21     STA $210F
+7E/773C: 8D 0F 21     STA $210F
+7E/773F: 8D 10 21     STA $2110
+7E/7742: 8D 10 21     STA $2110
+7E/7745: 8D 11 21     STA $2111
+7E/7748: 8D 11 21     STA $2111
+7E/774B: 8D 12 21     STA $2112
+7E/774E: 8D 12 21     STA $2112
+7E/7751: 8D 13 21     STA $2113
+7E/7754: 8D 13 21     STA $2113
+7E/7757: 8D 14 21     STA $2114
+7E/775A: 8D 14 21     STA $2114
+7E/775D: 8C 16 21     STY $2116
+7E/7760: 8C 18 21     STY $2118
+7E/7763: 8D 1A 21     STA $211A
+7E/7766: 8D 21 21     STA $2121
+7E/7769: 8D 22 21     STA $2122
+7E/776C: 8D 22 21     STA $2122
+7E/776F: 8D 23 21     STA $2123
+7E/7772: 8D 24 21     STA $2124
+7E/7775: 8D 25 21     STA $2125
+7E/7778: 8D 26 21     STA $2126
+7E/777B: 8D 28 21     STA $2128
+7E/777E: 8D 27 21     STA $2127
+7E/7781: 8D 29 21     STA $2129
+7E/7784: 8D 2A 21     STA $212A
+7E/7787: 8D 2B 21     STA $212B
+7E/778A: 8D 2E 21     STA $212E
+7E/778D: 8D 2F 21     STA $212F
+7E/7790: 8D 33 21     STA $2133
+7E/7793: 8D 00 42     STA $4200
+7E/7796: 8D 02 42     STA $4202
+7E/7799: 8D 03 42     STA $4203
+7E/779C: 8D 04 42     STA $4204
+7E/779F: 8D 04 42     STA $4204
+7E/77A2: 8D 05 42     STA $4205
+7E/77A5: 8D 06 42     STA $4206
+7E/77A8: 8D 07 42     STA $4207
+7E/77AB: 8D 07 42     STA $4207
+7E/77AE: 8D 08 42     STA $4208
+7E/77B1: 8D 09 42     STA $4209
+7E/77B4: 8D 09 42     STA $4209
+7E/77B7: 8D 0A 42     STA $420A
+7E/77BA: 8D 0B 42     STA $420B
+7E/77BD: 8D 0C 42     STA $420C
+7E/77C0: A9 63        LDA #$63
+7E/77C2: 8D 01 21     STA $2101
+7E/77C5: A6 00        LDX $00
+7E/77C7: 8E 02 21     STX $2102
+7E/77CA: A9 01        LDA #$01
+7E/77CC: 8D 05 21     STA $2105
+7E/77CF: A9 03        LDA #$03
+7E/77D1: 8D 07 21     STA $2107
+7E/77D4: A9 11        LDA #$11
+7E/77D6: 8D 08 21     STA $2108
+7E/77D9: A9 19        LDA #$19
+7E/77DB: 8D 09 21     STA $2109
+7E/77DE: 8D 0A 21     STA $210A
+7E/77E1: A9 23        LDA #$23
+7E/77E3: 8D 0B 21     STA $210B
+7E/77E6: A9 22        LDA #$22
+7E/77E8: 8D 0C 21     STA $210C
+7E/77EB: A9 80        LDA #$80
+7E/77ED: 8D 15 21     STA $2115
+7E/77F0: A9 FF        LDA #$FF
+7E/77F2: 8D 01 42     STA $4201
+7E/77F5: A9 7E        LDA #$7E
+7E/77F7: 8D 83 21     STA $2183
+7E/77FA: A9 1F        LDA #$1F
+7E/77FC: 8D 2C 21     STA $212C
+7E/77FF: A9 04        LDA #$04
+7E/7801: 8D 2D 21     STA $212D
+7E/7804: A9 02        LDA #$02
+7E/7806: 8D 30 21     STA $2130
+7E/7809: A9 42        LDA #$42
+7E/780B: 8D 31 21     STA $2131
+7E/780E: A9 E0        LDA #$E0
+7E/7810: 8D 32 21     STA $2132
+7E/7813: AB           PLB
+7E/7814: 60           RTS
+
+; [  ]
+
+title_work_init:
+7E/7815: 7B           TDC
+7E/7816: A8           TAY
+7E/7817: 84 25        STY $25
+7E/7819: 84 27        STY $27
+7E/781B: 84 29        STY $29
+7E/781D: 84 2B        STY $2B
+7E/781F: 84 2D        STY $2D
+7E/7821: 84 2F        STY $2F
+7E/7823: 84 15        STY $15
+7E/7825: 84 04        STY $04
+7E/7827: 84 06        STY $06
+7E/7829: 84 08        STY $08
+7E/782B: 85 33        STA $33
+7E/782D: 85 18        STA $18
+7E/782F: 85 19        STA $19
+7E/7831: 85 1A        STA $1A
+7E/7833: 85 17        STA $17
+7E/7835: 85 31        STA $31
+7E/7837: 85 32        STA $32
+7E/7839: 85 36        STA $36
+7E/783B: 84 12        STY $12
+7E/783D: 84 0E        STY $0E
+7E/783F: A9 7E        LDA #$7E
+7E/7841: 85 14        STA $14
+7E/7843: A0 FF FF     LDY #$FFFF
+7E/7846: 84 10        STY $10
+7E/7848: 20 64 78     JSR $7864
+7E/784B: 20 70 78     JSR $7870
+7E/784E: 60           RTS
+
+; [ clear vram ]
+
+allvram_clear:
+7E/784F: C2 20        REP #$20
+7E/7851: 7B           TDC
+7E/7852: 8F 16 21 00  STA $002116
+7E/7856: A8           TAY
+7E/7857: 8F 18 21 00  STA $002118
+7E/785B: C8           INY
+7E/785C: C0 00 80     CPY #$8000
+7E/785F: D0 F6        BNE $7857
+7E/7861: E2 20        SEP #$20
+7E/7863: 60           RTS
+
+7E/7864: 7B           TDC
+7E/7865: AA           TAX
+7E/7866: 9E 00 3D     STZ $3D00,X
+7E/7869: E8           INX
+7E/786A: E0 80 0A     CPX #$0A80
+7E/786D: D0 F7        BNE $7866
+7E/786F: 60           RTS
+
+7E/7870: C2 20        REP #$20
+7E/7872: 7B           TDC
+7E/7873: AA           TAX
+7E/7874: A9 1F 01     LDA #$011F
+7E/7877: 9D 02 3D     STA $3D02,X
+7E/787A: E8           INX
+7E/787B: E8           INX
+7E/787C: E8           INX
+7E/787D: E8           INX
+7E/787E: E0 80 03     CPX #$0380
+7E/7881: D0 F4        BNE $7877
+7E/7883: 7B           TDC
+7E/7884: AA           TAX
+7E/7885: A9 00 01     LDA #$0100
+7E/7888: 9D FC 3D     STA $3DFC,X
+7E/788B: E8           INX
+7E/788C: E8           INX
+7E/788D: E8           INX
+7E/788E: E8           INX
+7E/788F: E0 04 01     CPX #$0104
+7E/7892: D0 F4        BNE $7888
+7E/7894: E2 20        SEP #$20
+7E/7896: 60           RTS
+
+7E/7897: 8B           PHB
+7E/7898: A9 00        LDA #$00
+7E/789A: 48           PHA
+7E/789B: AB           PLB
+7E/789C: A9 43        LDA #$43
+7E/789E: 8D 20 43     STA $4320
+7E/78A1: 8D 30 43     STA $4330
+7E/78A4: 8D 40 43     STA $4340
+7E/78A7: A9 7E        LDA #$7E
+7E/78A9: 8D 24 43     STA $4324
+7E/78AC: 8D 34 43     STA $4334
+7E/78AF: 8D 44 43     STA $4344
+7E/78B2: A9 7E        LDA #$7E
+7E/78B4: 8D 27 43     STA $4327
+7E/78B7: 8D 37 43     STA $4337
+7E/78BA: 8D 47 43     STA $4347
+7E/78BD: A9 0D        LDA #$0D
+7E/78BF: 8D 21 43     STA $4321
+7E/78C2: A0 E4 78     LDY #$78E4
+7E/78C5: 8C 22 43     STY $4322
+7E/78C8: A9 0F        LDA #$0F
+7E/78CA: 8D 31 43     STA $4331
+7E/78CD: A0 EB 78     LDY #$78EB
+7E/78D0: 8C 32 43     STY $4332
+7E/78D3: A9 11        LDA #$11
+7E/78D5: 8D 41 43     STA $4341
+7E/78D8: A0 F2 78     LDY #$78F2
+7E/78DB: 8C 42 43     STY $4342
+7E/78DE: A9 1C        LDA #$1C
+7E/78E0: 04 31        TSB $31
+7E/78E2: AB           PLB
+7E/78E3: 60           RTS
+
+7E/78E4:              .DB $E4, $00, $3D
+                      .DB $FB, $90, $3E
+                      .DB $00
+
+7E/78EB:              .DB $E4, $80, $40
+                      .DB $FB, $10, $42
+                      .DB $00
+
+7E/78F2:              .DB $E4, $00, $44
+                      .DB $FB, $90, $45
+                      .DB $00
+
+7E/78F9:              .DB $68
+
+; [ Load Title/Intro Graphics ]
+
+bggrp1_set:
+7E/78FA: 20 01 7A     JSR $7A01       ; decompress title/intro graphics
+7E/78FD: A0 30 79     LDY #$7930      ; source = $7F7930 (flames tile layout, bg3)
+7E/7900: 84 E7        STY $E7
+7E/7902: A9 7F        LDA #$7F
+7E/7904: 85 E9        STA $E9
+7E/7906: A0 00 02     LDY #$0200      ; size = $0200
+7E/7909: 84 EB        STY $EB
+7E/790B: A0 00 14     LDY #$1400      ; set palette 5
+7E/790E: 84 ED        STY $ED
+7E/7910: A0 00 19     LDY #$1900
+7E/7913: 20 18 7A     JSR $7A18
+7E/7916: A0 30 7B     LDY #$7B30      ; source = $7F7B30 (flames graphics, bg3)
+7E/7919: 84 E7        STY $E7
+7E/791B: A9 7F        LDA #$7F
+7E/791D: 85 E9        STA $E9
+7E/791F: A0 B0 06     LDY #$06B0      ; size = $06B0
+7E/7922: 84 EB        STY $EB
+7E/7924: 64 ED        STZ $ED
+7E/7926: 64 EE        STZ $EE
+7E/7928: A0 00 20     LDY #$2000
+7E/792B: 20 18 7A     JSR $7A18
+7E/792E: A0 E0 81     LDY #$81E0      ; source = $7F81E0 (flames tile layout, bg2)
+7E/7931: 84 E7        STY $E7
+7E/7933: A9 7F        LDA #$7F
+7E/7935: 85 E9        STA $E9
+7E/7937: A0 00 02     LDY #$0200      ; size = $0200
+7E/793A: 84 EB        STY $EB
+7E/793C: A0 80 00     LDY #$0080
+7E/793F: 84 ED        STY $ED
+7E/7941: A0 00 11     LDY #$1100
+7E/7944: 20 18 7A     JSR $7A18
+7E/7947: A0 C0 1B     LDY #$1BC0      ; source = $7F1BC0 (intro tile layout, bg1)
+7E/794A: 84 E7        STY $E7
+7E/794C: A9 7F        LDA #$7F
+7E/794E: 85 E9        STA $E9
+7E/7950: A0 00 18     LDY #$1800      ; size = $1800
+7E/7953: 84 EB        STY $EB
+7E/7955: 64 ED        STZ $ED
+7E/7957: 64 EE        STZ $EE
+7E/7959: A0 00 00     LDY #$0000
+7E/795C: 20 18 7A     JSR $7A18
+7E/795F: A0 C0 33     LDY #$33C0      ; source $7F33C0 (intro graphics)
+7E/7962: 84 E7        STY $E7
+7E/7964: A9 7F        LDA #$7F
+7E/7966: 85 E9        STA $E9
+7E/7968: A0 00 42     LDY #$4200      ; size = $4200
+7E/796B: 84 EB        STY $EB
+7E/796D: 64 ED        STZ $ED
+7E/796F: 64 EE        STZ $EE
+7E/7971: A0 00 40     LDY #$4000
+7E/7974: 20 18 7A     JSR $7A18
+7E/7977: 7B           TDC
+7E/7978: AA           TAX
+7E/7979: C2 20        REP #$20
+7E/797B: BF E1 DA DF  LDA $DFDAE1,X   ; pointer to map graphics 75 (clouds from sealed gate)
+7E/797F: 18           CLC
+7E/7980: 69 00 DB     ADC #$DB00
+7E/7983: 85 E7        STA $E7
+7E/7985: E8           INX
+7E/7986: E8           INX
+7E/7987: E2 20        SEP #$20
+7E/7989: BF E1 DA DF  LDA $DFDAE1,X
+7E/798D: 69 DF        ADC #$DF
+7E/798F: 85 E9        STA $E9
+7E/7991: A0 00 20     LDY #$2000      ; size = $2000
+7E/7994: 84 EB        STY $EB
+7E/7996: 64 ED        STZ $ED
+7E/7998: 64 EE        STZ $EE
+7E/799A: A0 00 30     LDY #$3000      ; destination = $3000 (VRAM)
+7E/799D: 20 18 7A     JSR $7A18
+7E/79A0: A0 E0 83     LDY #$83E0      ; source = $7F83E0 (flames graphics, 4bpp)
+7E/79A3: 84 E7        STY $E7
+7E/79A5: A9 7F        LDA #$7F
+7E/79A7: 85 E9        STA $E9
+7E/79A9: A0 00 08     LDY #$0800      ; size = $0800
+7E/79AC: 84 EB        STY $EB
+7E/79AE: 64 ED        STZ $ED
+7E/79B0: 64 EE        STZ $EE
+7E/79B2: A0 00 28     LDY #$2800
+7E/79B5: 20 18 7A     JSR $7A18
+7E/79B8: 20 33 7A     JSR $7A33
+7E/79BB: A0 E0 8B     LDY #$8BE0      ; source = $7F8BE0
+7E/79BE: 84 E7        STY $E7
+7E/79C0: A9 7F        LDA #$7F
+7E/79C2: 85 E9        STA $E9
+7E/79C4: A0 00 02     LDY #$0200      ; size = $0200
+7E/79C7: 84 EB        STY $EB
+7E/79C9: A0 77 07     LDY #$0777
+7E/79CC: 84 ED        STY $ED
+7E/79CE: A0 00 05     LDY #$0500
+7E/79D1: 20 18 7A     JSR $7A18
+7E/79D4: A0 E0 8D     LDY #$8DE0      ; source = $7F8DE0
+7E/79D7: 84 E7        STY $E7
+7E/79D9: A9 7F        LDA #$7F
+7E/79DB: 85 E9        STA $E9
+7E/79DD: A0 10 11     LDY #$1110      ; size = $1110
+7E/79E0: 84 EB        STY $EB
+7E/79E2: 64 ED        STZ $ED
+7E/79E4: 64 EE        STZ $EE
+7E/79E6: A0 70 67     LDY #$6770
+7E/79E9: 20 18 7A     JSR $7A18
+7E/79EC: A0 F0 9E     LDY #$9EF0      ; source = $7F9EF0
+7E/79EF: 84 E7        STY $E7
+7E/79F1: A9 7F        LDA #$7F
+7E/79F3: 85 E9        STA $E9
+7E/79F5: A0 B8 0F     LDY #$0FB8      ; size = $0FB8
+7E/79F8: 84 EB        STY $EB
+7E/79FA: A0 00 70     LDY #$7000
+7E/79FD: 20 18 7A     JSR $7A18
+7E/7A00: 60           RTS
+
+; [ Decompress Title/Intro Graphics ]
+
+grp_decode_local:
+7E/7A01: A0 00 F0     LDY #$F000      ; $D8F000 (title/intro graphics)
+7E/7A04: 84 F3        STY $F3
+7E/7A06: A9 D8        LDA #$D8
+7E/7A08: 85 F5        STA $F5
+7E/7A0A: A0 00 00     LDY #$0000
+7E/7A0D: 84 F6        STY $F6
+7E/7A0F: A9 7F        LDA #$7F
+7E/7A11: 85 F8        STA $F8
+7E/7A13: 22 6D FF C2  JSL $C2FF6D     ; decompress
+7E/7A17: 60           RTS
+
+; [ Copy to VRAM ]
+
+;    +Y = destination
+; ++$E7 = source
+;  +$EB = size
+;  +$ED = constant added to each word
+
+bggrpset_obj:
+7E/7A18: C2 20        REP #$20
+7E/7A1A: 98           TYA
+7E/7A1B: 8F 16 21 00  STA $002116
+7E/7A1F: 7B           TDC
+7E/7A20: A8           TAY
+7E/7A21: B7 E7        LDA [$E7],Y
+7E/7A23: 18           CLC
+7E/7A24: 65 ED        ADC $ED
+7E/7A26: 8F 18 21 00  STA $002118
+7E/7A2A: C8           INY
+7E/7A2B: C8           INY
+7E/7A2C: C4 EB        CPY $EB
+7E/7A2E: D0 F1        BNE $7A21
+7E/7A30: E2 20        SEP #$20
+7E/7A32: 60           RTS
+
+; [ Clear $0400-$0800 and $0C00-$1000 (VRAM) ]
+
+7E/7A33: C2 20        REP #$20
+7E/7A35: A9 00 04     LDA #$0400
+7E/7A38: 8F 16 21 00  STA $002116
+7E/7A3C: 20 4C 7A     JSR $7A4C
+7E/7A3F: A9 00 0C     LDA #$0C00
+7E/7A42: 8F 16 21 00  STA $002116
+7E/7A46: 20 4C 7A     JSR $7A4C
+7E/7A49: E2 20        SEP #$20
+7E/7A4B: 60           RTS
+
+7E/7A4C: 7B           TDC
+7E/7A4D: A8           TAY
+7E/7A4E: A9 77 07     LDA #$0777
+7E/7A51: 8F 18 21 00  STA $002118
+7E/7A55: C8           INY
+7E/7A56: C0 00 04     CPY #$0400
+7E/7A59: D0 F6        BNE $7A51
+7E/7A5B: 60           RTS
+
+7E/7A5C:              .DW $7A62 \ .DB $FE
+7E/7A5F:              .DW $7A97 \ .DB $FE
+
+; "(c)1994 Square"
+7E/7A62:              .DB $0D
+                      .DB $00, $00 \ .DW $3300
+                      .DB $10, $00 \ .DW $3302
+                      .DB $20, $00 \ .DW $3304
+                      .DB $30, $00 \ .DW $3306
+                      .DB $40, $00 \ .DW $3308
+; "Co.,Ltd"
+                      .DB $58, $00 \ .DW $332A
+                      .DB $68, $00 \ .DW $332C
+                      .DB $78, $00 \ .DW $332E
+; "LICENSED BY"
+                      .DB $00, $10 \ .DW $3320
+                      .DB $10, $10 \ .DW $3322
+                      .DB $20, $10 \ .DW $3324
+                      .DB $30, $10 \ .DW $3326
+                      .DB $40, $10 \ .DW $3328
+
+; "NINTENDO"
+7E/7A97:              .DB $04
+                      .DB $00, $10 \ .DW $3340
+                      .DB $10, $10 \ .DW $3342
+                      .DB $20, $10 \ .DW $3344
+                      .DB $30, $10 \ .DW $3346
+
+; [ Load Magitek March Graphics ]
+
+opengrp_set:
+7E/7AA8: 20 01 7A     JSR $7A01       ; decompress title/intro graphics
+7E/7AAB: A0 40 09     LDY #$0940      ; source = $7F0940 (snow graphics)
+7E/7AAE: 84 E7        STY $E7
+7E/7AB0: A9 7F        LDA #$7F
+7E/7AB2: 85 E9        STA $E9
+7E/7AB4: A0 00 B0     LDY #$B000      ; destination = $7FB000
+7E/7AB7: 84 EB        STY $EB
+7E/7AB9: A9 7F        LDA #$7F
+7E/7ABB: 85 ED        STA $ED
+7E/7ABD: A0 00 04     LDY #$0400      ; size $0400
+7E/7AC0: 84 EF        STY $EF
+7E/7AC2: 20 CC 62     JSR $62CC       ; copy data
+7E/7AC5: A0 00 00     LDY #$0000      ; source = $7F0000 (magitek sprite graphics)
+7E/7AC8: 84 E7        STY $E7
+7E/7ACA: A9 7F        LDA #$7F
+7E/7ACC: 85 E9        STA $E9
+7E/7ACE: A0 40 09     LDY #$0940      ; size = $0940
+7E/7AD1: 84 EB        STY $EB
+7E/7AD3: 64 ED        STZ $ED
+7E/7AD5: 64 EE        STZ $EE
+7E/7AD7: A0 00 64     LDY #$6400      ; destination = $6400 (VRAM)
+7E/7ADA: 20 18 7A     JSR $7A18       ; copy to VRAM
+7E/7ADD: A0 C0 53     LDY #$53C0      ; source = $7F53C0
+7E/7AE0: 84 E7        STY $E7
+7E/7AE2: A9 7F        LDA #$7F
+7E/7AE4: 85 E9        STA $E9
+7E/7AE6: A0 00 22     LDY #$2200      ; size = $2200
+7E/7AE9: 84 EB        STY $EB
+7E/7AEB: 64 ED        STZ $ED
+7E/7AED: 64 EE        STZ $EE
+7E/7AEF: A0 00 40     LDY #$4000      ; destination = $4000 (VRAM)
+7E/7AF2: 20 18 7A     JSR $7A18       ; copy to VRAM
+7E/7AF5: A0 C0 23     LDY #$23C0      ; source = $7F23C0
+7E/7AF8: 84 E7        STY $E7
+7E/7AFA: A9 7F        LDA #$7F
+7E/7AFC: 85 E9        STA $E9
+7E/7AFE: A0 00 08     LDY #$0800      ; size = $0800
+7E/7B01: 84 EB        STY $EB
+7E/7B03: A0 00 20     LDY #$2000      ; set priority bit
+7E/7B06: 84 ED        STY $ED
+7E/7B08: A0 00 7C     LDY #$7C00      ; destination = $7C00 (VRAM)
+7E/7B0B: 20 18 7A     JSR $7A18       ; copy to VRAM
+7E/7B0E: 20 2A 7B     JSR $7B2A       ;
+7E/7B11: A0 C0 75     LDY #$75C0      ; source = $7F75C0
+7E/7B14: 84 E7        STY $E7
+7E/7B16: A9 7F        LDA #$7F
+7E/7B18: 85 E9        STA $E9
+7E/7B1A: A0 70 03     LDY #$0370      ; size = $0370
+7E/7B1D: 84 EB        STY $EB
+7E/7B1F: 64 ED        STZ $ED
+7E/7B21: 64 EE        STZ $EE
+7E/7B23: A0 00 70     LDY #$7000      ; destination = $7000
+7E/7B26: 20 18 7A     JSR $7A18       ; copy to VRAM
+7E/7B29: 60           RTS
+
+; [  ]
+
+boxfull:
+7E/7B2A: C2 20        REP #$20
+7E/7B2C: A9 00 7C     LDA #$7C00      ; destination = $7C00 (VRAM)
+7E/7B2F: 8F 16 21 00  STA $002116
+7E/7B33: A2 20 02     LDX #$0220
+7E/7B36: A9 87 3E     LDA #$3E87
+7E/7B39: 8F 18 21 00  STA $002118
+7E/7B3D: CA           DEX
+7E/7B3E: D0 F9        BNE $7B39
+7E/7B40: E2 20        SEP #$20
+7E/7B42: 60           RTS
+
+; intro/splash color palettes
+7E/7B43:              .DW $0000, $0000, $24E8, $2086, $1063, $77BD, $4B5C, $2AFA
+7E/7B53:              .DW $0000, $2676, $21D4, $15B2, $0000, $0CEB, $1088, $1063
+
+; black palette
+7E/7B63:              .DW $1063, $1063, $1063, $1063, $1063, $1063, $1063, $1063
+7E/7B73:              .DW $1063, $1063, $1063, $1063, $1063, $1063, $1063, $1063
+
+; flames palette
+7E/7B83:              .DW $1063, $6F9F, $575F, $46FF, $367E, $261E, $3219, $21BB
+7E/7B93:              .DW $159B, $1D76, $1136, $10F1, $08B0, $08AD, $088B, $0050
+
+7E/7BA3:              .DW $0000, $1063, $77BD, $0000, $0000, $261E, $159B, $10F1
+7E/7BB3:              .DW $0000, $0000, $0000, $0000, $0000, $0000, $0000, $0000
+7E/7BC3:              .DW $2108, $1063, $1063, $1063, $0000, $261E, $159B, $10F1
+7E/7BD3:              .DW $0000, $0000, $0000, $0000, $0000, $0000, $0000, $0000
+7E/7BE3:              .DW $0000, $1CC6, $1CA5, $1C85, $1884, $1464, $1063, $0000
+7E/7BF3:              .DW $1063, $0000, $261E, $159B, $10F1, $565B, $45B4, $352E
+7E/7C03:              .DW $0000, $66DE, $565B, $45B4, $352E, $3108, $2CE8, $28C7
+7E/7C13:              .DW $24A6, $1CA5, $1884, $1464, $1063, $21BB, $1136, $737F
+7E/7C23:              .DW $0000, $66DE, $565B, $45B4, $352E, $3108, $2CE8, $28C7
+7E/7C33:              .DW $24A6, $1CA5, $1884, $1464, $1063, $737F, $737F, $737F
+
+; narshe palette (lights on)
+7E/7C43:              .DW $0000, $367E, $1136, $0C42, $0841, $45CD, $3D6A, $3528
+7E/7C53:              .DW $2528, $2CE7, $24E6, $20C5, $18C5, $18A3, $1483, $1063

@@ -1,0 +1,9 @@
+output/*
+!output/README.md
+rom/*
+!rom/README.md
+tools/bass/*
+!tools/bass/README.md
+tools/mesen/
+CLAUDE.md
+notes/NOTES.md

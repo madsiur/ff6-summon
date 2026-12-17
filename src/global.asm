@@ -1,0 +1,5 @@
+constant FREE_C0 = $C0D613                // free space (bank $C0)
+constant FREE_C1 = $C1FFE5                // free space (bank $C1)
+constant FREE_C2 = $C26469                // free space (bank $C2)
+constant FREE_C3 = $C3F091                // free space (bank $C3)
+constant FREE_EE = $EEAF01                // free space (bank $EE)

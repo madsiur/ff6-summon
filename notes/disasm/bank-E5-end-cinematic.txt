@@ -1,0 +1,1233 @@
+; From https://github.com/everything8215/ff6/blob/main/notes/ff3u.asm
+
+; ----------------------------------------[ Cinematic: The End ]----------------------------------------
+
+; [ The End ]
+
+E5/F400: 18           CLC
+E5/F401: FB           XCE
+E5/F402: E2 20        SEP #$20
+E5/F404: C2 10        REP #$10
+E5/F406: A9 00        LDA #$00
+E5/F408: 48           PHA
+E5/F409: AB           PLB
+E5/F40A: A2 00 05     LDX #$0500      ; set dp to $0500
+E5/F40D: DA           PHX
+E5/F40E: 2B           PLD
+E5/F40F: A9 80        LDA #$80        ; disable interrupts
+E5/F411: 8D 00 21     STA $2100
+E5/F414: A9 00        LDA #$00
+E5/F416: 8D 00 42     STA $4200
+E5/F419: 78           SEI
+E5/F41A: A9 5C        LDA #$5C        ; set up interrupt jump code
+E5/F41C: 8D 00 15     STA $1500
+E5/F41F: A9 DF        LDA #$DF        ; nmi: E5/FCDF
+E5/F421: 8D 01 15     STA $1501
+E5/F424: A9 FC        LDA #$FC
+E5/F426: 8D 02 15     STA $1502
+E5/F429: A9 E5        LDA #$E5
+E5/F42B: 8D 03 15     STA $1503
+E5/F42E: A9 5C        LDA #$5C
+E5/F430: 8D 04 15     STA $1504
+E5/F433: A9 15        LDA #$15        ; irq: E5/FE15
+E5/F435: 8D 05 15     STA $1505
+E5/F438: A9 FE        LDA #$FE
+E5/F43A: 8D 06 15     STA $1506
+E5/F43D: A9 E5        LDA #$E5
+E5/F43F: 8D 07 15     STA $1507
+E5/F442: A9 00        LDA #$00        ; init hardware registers
+E5/F444: 8D 01 21     STA $2101
+E5/F447: A9 01        LDA #$01
+E5/F449: 8D 05 21     STA $2105
+E5/F44C: A9 00        LDA #$00
+E5/F44E: 8D 06 21     STA $2106
+E5/F451: A9 40        LDA #$40
+E5/F453: 8D 07 21     STA $2107
+E5/F456: A9 50        LDA #$50
+E5/F458: 8D 08 21     STA $2108
+E5/F45B: A9 60        LDA #$60
+E5/F45D: 8D 09 21     STA $2109
+E5/F460: 8D 0A 21     STA $210A
+E5/F463: A9 00        LDA #$00
+E5/F465: 8D 0B 21     STA $210B
+E5/F468: 8D 0C 21     STA $210C
+E5/F46B: A9 B6        LDA #$B6
+E5/F46D: 8D 0D 21     STA $210D
+E5/F470: A9 00        LDA #$00
+E5/F472: 8D 0D 21     STA $210D
+E5/F475: A9 A8        LDA #$A8
+E5/F477: 8D 0E 21     STA $210E
+E5/F47A: A9 00        LDA #$00
+E5/F47C: 8D 0E 21     STA $210E
+E5/F47F: A9 B2        LDA #$B2
+E5/F481: 8D 0F 21     STA $210F
+E5/F484: A9 00        LDA #$00
+E5/F486: 8D 0F 21     STA $210F
+E5/F489: A9 AD        LDA #$AD
+E5/F48B: 8D 10 21     STA $2110
+E5/F48E: A9 00        LDA #$00
+E5/F490: 8D 10 21     STA $2110
+E5/F493: 8D 11 21     STA $2111
+E5/F496: 8D 11 21     STA $2111
+E5/F499: 8D 12 21     STA $2112
+E5/F49C: 8D 12 21     STA $2112
+E5/F49F: 8D 13 21     STA $2113
+E5/F4A2: 8D 13 21     STA $2113
+E5/F4A5: 8D 14 21     STA $2114
+E5/F4A8: 8D 14 21     STA $2114
+E5/F4AB: A9 80        LDA #$80
+E5/F4AD: 8D 15 21     STA $2115
+E5/F4B0: A9 00        LDA #$00
+E5/F4B2: 8D 1A 21     STA $211A
+E5/F4B5: 8D 1B 21     STA $211B
+E5/F4B8: 8D 1B 21     STA $211B
+E5/F4BB: 8D 1C 21     STA $211C
+E5/F4BE: 8D 1C 21     STA $211C
+E5/F4C1: 8D 1D 21     STA $211D
+E5/F4C4: 8D 1D 21     STA $211D
+E5/F4C7: 8D 1E 21     STA $211E
+E5/F4CA: 8D 1E 21     STA $211E
+E5/F4CD: 8D 1F 21     STA $211F
+E5/F4D0: 8D 1F 21     STA $211F
+E5/F4D3: 8D 20 21     STA $2120
+E5/F4D6: 8D 20 21     STA $2120
+E5/F4D9: A9 33        LDA #$33
+E5/F4DB: 8D 23 21     STA $2123
+E5/F4DE: A9 00        LDA #$00
+E5/F4E0: 8D 24 21     STA $2124
+E5/F4E3: A9 08        LDA #$08
+E5/F4E5: 8D 25 21     STA $2125
+E5/F4E8: A9 4E        LDA #$4E
+E5/F4EA: 8D 26 21     STA $2126
+E5/F4ED: A9 B1        LDA #$B1
+E5/F4EF: 8D 27 21     STA $2127
+E5/F4F2: A9 00        LDA #$00
+E5/F4F4: 8D 28 21     STA $2128
+E5/F4F7: 8D 29 21     STA $2129
+E5/F4FA: A9 00        LDA #$00
+E5/F4FC: 8D 2A 21     STA $212A
+E5/F4FF: A9 00        LDA #$00
+E5/F501: 8D 2B 21     STA $212B
+E5/F504: A9 13        LDA #$13
+E5/F506: 8D 2C 21     STA $212C
+E5/F509: A9 00        LDA #$00
+E5/F50B: 8D 2D 21     STA $212D
+E5/F50E: A9 13        LDA #$13
+E5/F510: 8D 2E 21     STA $212E
+E5/F513: A9 00        LDA #$00
+E5/F515: 8D 2F 21     STA $212F
+E5/F518: A9 02        LDA #$02
+E5/F51A: 8D 30 21     STA $2130
+E5/F51D: A9 00        LDA #$00
+E5/F51F: 8D 31 21     STA $2131
+E5/F522: A9 E0        LDA #$E0
+E5/F524: 8D 32 21     STA $2132
+E5/F527: A9 00        LDA #$00
+E5/F529: 8D 33 21     STA $2133
+E5/F52C: A9 FF        LDA #$FF
+E5/F52E: 8D 01 42     STA $4201
+E5/F531: A9 00        LDA #$00
+E5/F533: 8D 02 42     STA $4202
+E5/F536: 8D 03 42     STA $4203
+E5/F539: 8D 04 42     STA $4204
+E5/F53C: 8D 05 42     STA $4205
+E5/F53F: 8D 06 42     STA $4206
+E5/F542: 8D 07 42     STA $4207
+E5/F545: 8D 08 42     STA $4208
+E5/F548: 8D 09 42     STA $4209
+E5/F54B: 8D 0A 42     STA $420A
+E5/F54E: 8D 0B 42     STA $420B
+E5/F551: 8D 0C 42     STA $420C
+E5/F554: A9 00        LDA #$00
+E5/F556: 8D 16 21     STA $2116
+E5/F559: 8D 17 21     STA $2117
+E5/F55C: A9 01        LDA #$01
+E5/F55E: 8D 00 43     STA $4300
+E5/F561: A9 18        LDA #$18
+E5/F563: 8D 01 43     STA $4301
+E5/F566: A9 00        LDA #$00        ; $E96300 (the end graphics)
+E5/F568: 8D 02 43     STA $4302
+E5/F56B: A9 63        LDA #$63
+E5/F56D: 8D 03 43     STA $4303
+E5/F570: A9 E9        LDA #$E9
+E5/F572: 8D 04 43     STA $4304
+E5/F575: A9 00        LDA #$00        ; size = $0D00
+E5/F577: 8D 05 43     STA $4305
+E5/F57A: A9 0D        LDA #$0D
+E5/F57C: 8D 06 43     STA $4306
+E5/F57F: A9 01        LDA #$01        ; enable dma
+E5/F581: 8D 0B 42     STA $420B
+E5/F584: A9 00        LDA #$00        ; $C9FE00 (last $100 bytes of graphics)
+E5/F586: 8D 02 43     STA $4302
+E5/F589: A9 FE        LDA #$FE
+E5/F58B: 8D 03 43     STA $4303
+E5/F58E: A9 C9        LDA #$C9
+E5/F590: 8D 04 43     STA $4304
+E5/F593: A9 00        LDA #$00        ; size = $0100
+E5/F595: 8D 05 43     STA $4305
+E5/F598: A9 01        LDA #$01
+E5/F59A: 8D 06 43     STA $4306
+E5/F59D: A9 01        LDA #$01        ; enable dma
+E5/F59F: 8D 0B 42     STA $420B
+E5/F5A2: A9 00        LDA #$00
+E5/F5A4: 8D 21 21     STA $2121
+E5/F5A7: A9 00        LDA #$00
+E5/F5A9: 8D 00 43     STA $4300
+E5/F5AC: A9 22        LDA #$22
+E5/F5AE: 8D 01 43     STA $4301
+E5/F5B1: A9 00        LDA #$00        ; $C9FF00 (the end palettes)
+E5/F5B3: 8D 02 43     STA $4302
+E5/F5B6: A9 FF        LDA #$FF
+E5/F5B8: 8D 03 43     STA $4303
+E5/F5BB: A9 C9        LDA #$C9
+E5/F5BD: 8D 04 43     STA $4304
+E5/F5C0: A9 00        LDA #$00        ; size = $0100
+E5/F5C2: 8D 05 43     STA $4305
+E5/F5C5: A9 01        LDA #$01
+E5/F5C7: 8D 06 43     STA $4306
+E5/F5CA: A9 01        LDA #$01        ; enable dma
+E5/F5CC: 8D 0B 42     STA $420B
+E5/F5CF: A9 00        LDA #$00
+E5/F5D1: 8D 00 43     STA $4300
+E5/F5D4: A9 22        LDA #$22
+E5/F5D6: 8D 01 43     STA $4301
+E5/F5D9: A9 00        LDA #$00        ; $C9FE00 (the end palettes)
+E5/F5DB: 8D 02 43     STA $4302
+E5/F5DE: A9 FF        LDA #$FF
+E5/F5E0: 8D 03 43     STA $4303
+E5/F5E3: A9 C9        LDA #$C9
+E5/F5E5: 8D 04 43     STA $4304
+E5/F5E8: A9 00        LDA #$00        ; size = $0100
+E5/F5EA: 8D 05 43     STA $4305
+E5/F5ED: A9 01        LDA #$01
+E5/F5EF: 8D 06 43     STA $4306
+E5/F5F2: A9 01        LDA #$01        ; enable dma (why does it do this 3 times ??? )
+E5/F5F4: 8D 0B 42     STA $420B
+E5/F5F7: A2 00 00     LDX #$0000
+E5/F5FA: 9B           TXY
+E5/F5FB: BF 80 FF C9  LDA $C9FF80,X   ; load star color palette for fade in
+E5/F5FF: 85 24        STA $24
+E5/F601: 29 1F        AND #$1F        ; isolate red component
+E5/F603: 0A           ASL
+E5/F604: 0A           ASL
+E5/F605: 99 C0 08     STA $08C0,Y     ; red
+E5/F608: BF 81 FF C9  LDA $C9FF81,X   ; isolate blue component
+E5/F60C: 4A           LSR
+E5/F60D: 66 24        ROR $24
+E5/F60F: 4A           LSR
+E5/F610: 66 24        ROR $24
+E5/F612: 0A           ASL
+E5/F613: 0A           ASL
+E5/F614: 99 C4 08     STA $08C4,Y     ; green
+E5/F617: A5 24        LDA $24
+E5/F619: 29 F8        AND #$F8        ; isolate green component
+E5/F61B: 4A           LSR
+E5/F61C: 99 C2 08     STA $08C2,Y     ; blue
+E5/F61F: A9 00        LDA #$00
+E5/F621: 99 00 08     STA $0800,Y     ; clear current color component values
+E5/F624: 99 01 08     STA $0801,Y
+E5/F627: 99 02 08     STA $0802,Y
+E5/F62A: 99 03 08     STA $0803,Y
+E5/F62D: 99 04 08     STA $0804,Y
+E5/F630: 99 05 08     STA $0805,Y
+E5/F633: 9D 80 09     STA $0980,X     ; clear current color palette values
+E5/F636: 9D 81 09     STA $0981,X
+E5/F639: C8           INY             ; next color (16 colors)
+E5/F63A: C8           INY
+E5/F63B: C8           INY
+E5/F63C: C8           INY
+E5/F63D: C8           INY
+E5/F63E: C8           INY
+E5/F63F: E8           INX
+E5/F640: E8           INX
+E5/F641: E0 20 00     CPX #$0020
+E5/F644: D0 B5        BNE $F5FB
+E5/F646: A2 00 00     LDX #$0000
+E5/F649: 9B           TXY
+E5/F64A: BF 60 FF C9  LDA $C9FF60,X   ; load The End palette for fade in (same as above)
+E5/F64E: 85 24        STA $24
+E5/F650: 29 1F        AND #$1F
+E5/F652: 0A           ASL
+E5/F653: 99 20 09     STA $0920,Y
+E5/F656: BF 61 FF C9  LDA $C9FF61,X
+E5/F65A: 4A           LSR
+E5/F65B: 66 24        ROR $24
+E5/F65D: 4A           LSR
+E5/F65E: 66 24        ROR $24
+E5/F660: 0A           ASL
+E5/F661: 99 24 09     STA $0924,Y
+E5/F664: A5 24        LDA $24
+E5/F666: 29 F8        AND #$F8
+E5/F668: 4A           LSR
+E5/F669: 4A           LSR
+E5/F66A: 99 22 09     STA $0922,Y
+E5/F66D: A9 00        LDA #$00
+E5/F66F: 99 60 08     STA $0860,Y
+E5/F672: 99 61 08     STA $0861,Y
+E5/F675: 99 62 08     STA $0862,Y
+E5/F678: 99 63 08     STA $0863,Y
+E5/F67B: 99 64 08     STA $0864,Y
+E5/F67E: 99 65 08     STA $0865,Y
+E5/F681: 9D A0 09     STA $09A0,X
+E5/F684: 9D A1 09     STA $09A1,X
+E5/F687: C8           INY
+E5/F688: C8           INY
+E5/F689: C8           INY
+E5/F68A: C8           INY
+E5/F68B: C8           INY
+E5/F68C: C8           INY
+E5/F68D: E8           INX
+E5/F68E: E8           INX
+E5/F68F: E0 20 00     CPX #$0020
+E5/F692: D0 B6        BNE $F64A
+E5/F694: A2 00 00     LDX #$0000      ; copy tilemap to vram
+E5/F697: A9 00        LDA #$00
+E5/F699: 8D 16 21     STA $2116
+E5/F69C: A9 40        LDA #$40
+E5/F69E: 8D 17 21     STA $2117
+E5/F6A1: A9 06        LDA #$06
+E5/F6A3: 8D 18 21     STA $2118
+E5/F6A6: A9 24        LDA #$24
+E5/F6A8: 8D 19 21     STA $2119
+E5/F6AB: E8           INX
+E5/F6AC: E0 0D 00     CPX #$000D
+E5/F6AF: D0 F0        BNE $F6A1
+E5/F6B1: A2 00 00     LDX #$0000
+E5/F6B4: A9 20        LDA #$20
+E5/F6B6: 8D 16 21     STA $2116
+E5/F6B9: A9 40        LDA #$40
+E5/F6BB: 8D 17 21     STA $2117
+E5/F6BE: A9 06        LDA #$06
+E5/F6C0: 8D 18 21     STA $2118
+E5/F6C3: A9 24        LDA #$24
+E5/F6C5: 8D 19 21     STA $2119
+E5/F6C8: E8           INX
+E5/F6C9: E0 0D 00     CPX #$000D
+E5/F6CC: D0 F0        BNE $F6BE
+E5/F6CE: A2 00 00     LDX #$0000
+E5/F6D1: A9 40        LDA #$40
+E5/F6D3: 8D 16 21     STA $2116
+E5/F6D6: A9 40        LDA #$40
+E5/F6D8: 8D 17 21     STA $2117
+E5/F6DB: A9 06        LDA #$06
+E5/F6DD: 8D 18 21     STA $2118
+E5/F6E0: A9 24        LDA #$24
+E5/F6E2: 8D 19 21     STA $2119
+E5/F6E5: E8           INX
+E5/F6E6: E0 0D 00     CPX #$000D
+E5/F6E9: D0 F0        BNE $F6DB
+E5/F6EB: A9 60        LDA #$60
+E5/F6ED: 8D 16 21     STA $2116
+E5/F6F0: A9 40        LDA #$40
+E5/F6F2: 8D 17 21     STA $2117
+E5/F6F5: A9 00        LDA #$00
+E5/F6F7: 8D 18 21     STA $2118
+E5/F6FA: 48           PHA
+E5/F6FB: A9 24        LDA #$24
+E5/F6FD: 8D 19 21     STA $2119
+E5/F700: 68           PLA
+E5/F701: 1A           INC
+E5/F702: C9 0D        CMP #$0D
+E5/F704: D0 F1        BNE $F6F7
+E5/F706: A9 80        LDA #$80
+E5/F708: 8D 16 21     STA $2116
+E5/F70B: A9 40        LDA #$40
+E5/F70D: 8D 17 21     STA $2117
+E5/F710: A9 10        LDA #$10
+E5/F712: 8D 18 21     STA $2118
+E5/F715: 48           PHA
+E5/F716: A9 24        LDA #$24
+E5/F718: 8D 19 21     STA $2119
+E5/F71B: 68           PLA
+E5/F71C: 1A           INC
+E5/F71D: C9 1D        CMP #$1D
+E5/F71F: D0 F1        BNE $F712
+E5/F721: A9 A0        LDA #$A0
+E5/F723: 8D 16 21     STA $2116
+E5/F726: A9 40        LDA #$40
+E5/F728: 8D 17 21     STA $2117
+E5/F72B: A9 20        LDA #$20
+E5/F72D: 8D 18 21     STA $2118
+E5/F730: 48           PHA
+E5/F731: A9 24        LDA #$24
+E5/F733: 8D 19 21     STA $2119
+E5/F736: 68           PLA
+E5/F737: 1A           INC
+E5/F738: C9 2D        CMP #$2D
+E5/F73A: D0 F1        BNE $F72D
+E5/F73C: A9 00        LDA #$00
+E5/F73E: 8D 16 21     STA $2116
+E5/F741: A9 50        LDA #$50
+E5/F743: 8D 17 21     STA $2117
+E5/F746: A9 30        LDA #$30
+E5/F748: 8D 18 21     STA $2118
+E5/F74B: 48           PHA
+E5/F74C: A9 2C        LDA #$2C
+E5/F74E: 8D 19 21     STA $2119
+E5/F751: 68           PLA
+E5/F752: 1A           INC
+E5/F753: C9 3E        CMP #$3E
+E5/F755: D0 F1        BNE $F748
+E5/F757: A9 20        LDA #$20
+E5/F759: 8D 16 21     STA $2116
+E5/F75C: A9 50        LDA #$50
+E5/F75E: 8D 17 21     STA $2117
+E5/F761: A9 40        LDA #$40
+E5/F763: 8D 18 21     STA $2118
+E5/F766: 48           PHA
+E5/F767: A9 2C        LDA #$2C
+E5/F769: 8D 19 21     STA $2119
+E5/F76C: 68           PLA
+E5/F76D: 1A           INC
+E5/F76E: C9 4E        CMP #$4E
+E5/F770: D0 F1        BNE $F763
+E5/F772: A9 40        LDA #$40
+E5/F774: 8D 16 21     STA $2116
+E5/F777: A9 50        LDA #$50
+E5/F779: 8D 17 21     STA $2117
+E5/F77C: A9 50        LDA #$50
+E5/F77E: 8D 18 21     STA $2118
+E5/F781: 48           PHA
+E5/F782: A9 2C        LDA #$2C
+E5/F784: 8D 19 21     STA $2119
+E5/F787: 68           PLA
+E5/F788: 1A           INC
+E5/F789: C9 5E        CMP #$5E
+E5/F78B: D0 F1        BNE $F77E
+E5/F78D: A9 60        LDA #$60
+E5/F78F: 8D 16 21     STA $2116
+E5/F792: A9 50        LDA #$50
+E5/F794: 8D 17 21     STA $2117
+E5/F797: A9 60        LDA #$60
+E5/F799: 8D 18 21     STA $2118
+E5/F79C: 48           PHA
+E5/F79D: A9 2C        LDA #$2C
+E5/F79F: 8D 19 21     STA $2119
+E5/F7A2: 68           PLA
+E5/F7A3: 1A           INC
+E5/F7A4: C9 6E        CMP #$6E
+E5/F7A6: D0 F1        BNE $F799
+E5/F7A8: A0 00 02     LDY #$0200      ; init all stars (128 total)
+E5/F7AB: 20 8E F9     JSR $F98E       ; init star
+E5/F7AE: 88           DEY             ; next star
+E5/F7AF: 88           DEY
+E5/F7B0: 88           DEY
+E5/F7B1: 88           DEY
+E5/F7B2: D0 F7        BNE $F7AB
+E5/F7B4: A2 20 00     LDX #$0020
+E5/F7B7: 9E FF 19     STZ $19FF,X     ; clear $1A00-$1A1F ???
+E5/F7BA: CA           DEX
+E5/F7BB: D0 FA        BNE $F7B7
+E5/F7BD: A9 57        LDA #$57        ; set up window position hdma table
+E5/F7BF: 8D 00 1B     STA $1B00
+E5/F7C2: A9 18        LDA #$18
+E5/F7C4: 8D 01 1B     STA $1B01
+E5/F7C7: A9 10        LDA #$10
+E5/F7C9: 8D 02 1B     STA $1B02
+E5/F7CC: A9 18        LDA #$18
+E5/F7CE: 8D 03 1B     STA $1B03
+E5/F7D1: A9 4E        LDA #$4E
+E5/F7D3: 8D 04 1B     STA $1B04
+E5/F7D6: A9 B1        LDA #$B1
+E5/F7D8: 8D 05 1B     STA $1B05
+E5/F7DB: A9 01        LDA #$01
+E5/F7DD: 8D 06 1B     STA $1B06
+E5/F7E0: A9 18        LDA #$18
+E5/F7E2: 8D 07 1B     STA $1B07
+E5/F7E5: A9 10        LDA #$10
+E5/F7E7: 8D 08 1B     STA $1B08
+E5/F7EA: A9 00        LDA #$00
+E5/F7EC: 8D 09 1B     STA $1B09
+
+; scroll up bg1
+E5/F7EF: A2 02 00     LDX #$0002      ; update bg1 scroll every 2 frames
+E5/F7F2: 86 34        STX $34
+E5/F7F4: A9 02        LDA #$02        ; no effect ???
+E5/F7F6: 85 14        STA $14
+E5/F7F8: A9 80        LDA #$80
+E5/F7FA: 8D 00 42     STA $4200
+E5/F7FD: A9 A8        LDA #$A8        ; set bg1 vertical scroll to $A8
+E5/F7FF: 85 40        STA $40
+E5/F801: 64 3A        STZ $3A         ; clear bg2 scroll value
+E5/F803: 64 3B        STZ $3B
+E5/F805: A9 01        LDA #$01        ; set bg2 scroll counter (for hdma updates)
+E5/F807: 85 3C        STA $3C
+E5/F809: 64 00        STZ $00
+E5/F80B: 64 01        STZ $01
+E5/F80D: 64 38        STZ $38
+E5/F80F: A5 38        LDA $38         ; wait for vblank
+E5/F811: F0 FC        BEQ $F80F
+E5/F813: A9 0F        LDA #$0F        ; screen on, full brightness
+E5/F815: 8D 00 21     STA $2100
+E5/F818: A5 38        LDA $38         ; wait for vblank
+E5/F81A: F0 FC        BEQ $F818
+E5/F81C: 64 38        STZ $38
+E5/F81E: 20 16 FA     JSR $FA16       ; reset invalid stars
+E5/F821: AD 41 21     LDA $2141
+E5/F824: F0 F2        BEQ $F818       ; wait for spc
+E5/F826: A5 38        LDA $38         ; wait for vblank
+E5/F828: F0 FC        BEQ $F826
+E5/F82A: 64 38        STZ $38
+E5/F82C: C6 34        DEC $34
+E5/F82E: D0 F6        BNE $F826
+E5/F830: A9 02        LDA #$02        ; next 2 frames
+E5/F832: 85 34        STA $34
+E5/F834: A5 40        LDA $40
+E5/F836: 8D 0E 21     STA $210E       ; bg1 vertical scroll
+E5/F839: A9 00        LDA #$00
+E5/F83B: 8D 0E 21     STA $210E
+E5/F83E: A5 40        LDA $40         ; scroll up to to $C1
+E5/F840: 1A           INC
+E5/F841: 85 40        STA $40
+E5/F843: C9 C1        CMP #$C1
+E5/F845: D0 DF        BNE $F826
+
+; fade in "The End"
+E5/F847: A5 38        LDA $38         ; wait for vblank
+E5/F849: F0 FC        BEQ $F847
+E5/F84B: 64 38        STZ $38
+E5/F84D: 20 16 FA     JSR $FA16       ; reset invalid stars
+E5/F850: A9 02        LDA #$02
+E5/F852: CD 41 21     CMP $2141
+E5/F855: D0 F0        BNE $F847
+E5/F857: A9 80        LDA #$80        ; 128 frames
+E5/F859: 85 44        STA $44
+E5/F85B: A5 38        LDA $38         ; wait for vblank
+E5/F85D: F0 FC        BEQ $F85B
+E5/F85F: 64 38        STZ $38
+E5/F861: A2 00 00     LDX #$0000
+E5/F864: 9B           TXY
+E5/F865: B9 20 09     LDA $0920,Y     ; update palette 3 (fade in The End)
+E5/F868: 18           CLC
+E5/F869: 79 60 08     ADC $0860,Y
+E5/F86C: 99 60 08     STA $0860,Y
+E5/F86F: A9 00        LDA #$00
+E5/F871: 79 61 08     ADC $0861,Y
+E5/F874: 99 61 08     STA $0861,Y
+E5/F877: 85 28        STA $28
+E5/F879: B9 24 09     LDA $0924,Y
+E5/F87C: 18           CLC
+E5/F87D: 79 64 08     ADC $0864,Y
+E5/F880: 99 64 08     STA $0864,Y
+E5/F883: A9 00        LDA #$00
+E5/F885: 79 65 08     ADC $0865,Y
+E5/F888: 99 65 08     STA $0865,Y
+E5/F88B: 9D A1 09     STA $09A1,X
+E5/F88E: B9 22 09     LDA $0922,Y
+E5/F891: 18           CLC
+E5/F892: 79 62 08     ADC $0862,Y
+E5/F895: 99 62 08     STA $0862,Y
+E5/F898: A9 00        LDA #$00
+E5/F89A: 79 63 08     ADC $0863,Y
+E5/F89D: 99 63 08     STA $0863,Y
+E5/F8A0: 0A           ASL
+E5/F8A1: 0A           ASL
+E5/F8A2: 0A           ASL
+E5/F8A3: 0A           ASL
+E5/F8A4: 3E A1 09     ROL $09A1,X
+E5/F8A7: 0A           ASL
+E5/F8A8: 3E A1 09     ROL $09A1,X
+E5/F8AB: 05 28        ORA $28
+E5/F8AD: 9D A0 09     STA $09A0,X
+E5/F8B0: C8           INY             ; next color
+E5/F8B1: C8           INY
+E5/F8B2: C8           INY
+E5/F8B3: C8           INY
+E5/F8B4: C8           INY
+E5/F8B5: C8           INY
+E5/F8B6: E8           INX
+E5/F8B7: E8           INX
+E5/F8B8: E0 20 00     CPX #$0020
+E5/F8BB: D0 A8        BNE $F865
+E5/F8BD: 20 16 FA     JSR $FA16       ; reset invalid stars
+E5/F8C0: C6 44        DEC $44         ; decrement frame counter
+E5/F8C2: D0 97        BNE $F85B
+
+; play song
+E5/F8C4: A5 38        LDA $38         ; wait for vblank
+E5/F8C6: F0 FC        BEQ $F8C4
+E5/F8C8: 64 38        STZ $38
+E5/F8CA: 20 16 FA     JSR $FA16       ; reset invalid stars
+E5/F8CD: AD 43 21     LDA $2143
+E5/F8D0: D0 F2        BNE $F8C4
+E5/F8D2: A9 10        LDA #$10
+E5/F8D4: 8D 00 13     STA $1300
+E5/F8D7: A9 01        LDA #$01        ; song $01 (the prelude)
+E5/F8D9: 8D 01 13     STA $1301
+E5/F8DC: A9 00        LDA #$00
+E5/F8DE: 8D 02 13     STA $1302
+E5/F8E1: 22 04 00 C5  JSL $C50004     ; spc command
+E5/F8E5: A9 FF        LDA #$FF
+E5/F8E7: 8D 05 13     STA $1305
+E5/F8EA: A2 B0 04     LDX #$04B0      ; 1200 frames (20 seconds)
+E5/F8ED: 86 34        STX $34
+E5/F8EF: A9 40        LDA #$40        ; 64 frames
+E5/F8F1: 85 44        STA $44
+E5/F8F3: A5 38        LDA $38         ; wait for vblank
+E5/F8F5: F0 FC        BEQ $F8F3
+E5/F8F7: 64 38        STZ $38
+E5/F8F9: 20 16 FA     JSR $FA16       ; reset invalid stars
+E5/F8FC: A6 34        LDX $34
+E5/F8FE: CA           DEX
+E5/F8FF: 86 34        STX $34
+E5/F901: D0 F0        BNE $F8F3
+
+; fade in stars
+E5/F903: A9 10        LDA #$10
+E5/F905: 8D 00 13     STA $1300
+E5/F908: A9 01        LDA #$01        ; song $01 (the prelude)
+E5/F90A: 8D 01 13     STA $1301
+E5/F90D: A9 FF        LDA #$FF
+E5/F90F: 8D 02 13     STA $1302
+E5/F912: 22 04 00 C5  JSL $C50004     ; spc command
+E5/F916: A9 40        LDA #$40        ; 64 frames
+E5/F918: 85 44        STA $44
+E5/F91A: A5 38        LDA $38         ; wait for vblank
+E5/F91C: F0 FC        BEQ $F91A
+E5/F91E: 64 38        STZ $38
+E5/F920: A2 00 00     LDX #$0000
+E5/F923: 9B           TXY
+E5/F924: B9 C0 08     LDA $08C0,Y     ; update palette 12 (fade in stars)
+E5/F927: 18           CLC
+E5/F928: 79 00 08     ADC $0800,Y
+E5/F92B: 99 00 08     STA $0800,Y
+E5/F92E: A9 00        LDA #$00
+E5/F930: 79 01 08     ADC $0801,Y
+E5/F933: 99 01 08     STA $0801,Y
+E5/F936: 85 28        STA $28
+E5/F938: B9 C4 08     LDA $08C4,Y
+E5/F93B: 18           CLC
+E5/F93C: 79 04 08     ADC $0804,Y
+E5/F93F: 99 04 08     STA $0804,Y
+E5/F942: A9 00        LDA #$00
+E5/F944: 79 05 08     ADC $0805,Y
+E5/F947: 99 05 08     STA $0805,Y
+E5/F94A: 9D 81 09     STA $0981,X
+E5/F94D: B9 C2 08     LDA $08C2,Y
+E5/F950: 18           CLC
+E5/F951: 79 02 08     ADC $0802,Y
+E5/F954: 99 02 08     STA $0802,Y
+E5/F957: A9 00        LDA #$00
+E5/F959: 79 03 08     ADC $0803,Y
+E5/F95C: 99 03 08     STA $0803,Y
+E5/F95F: 0A           ASL
+E5/F960: 0A           ASL
+E5/F961: 0A           ASL
+E5/F962: 0A           ASL
+E5/F963: 3E 81 09     ROL $0981,X
+E5/F966: 0A           ASL
+E5/F967: 3E 81 09     ROL $0981,X
+E5/F96A: 05 28        ORA $28
+E5/F96C: 9D 80 09     STA $0980,X
+E5/F96F: C8           INY
+E5/F970: C8           INY
+E5/F971: C8           INY
+E5/F972: C8           INY
+E5/F973: C8           INY
+E5/F974: C8           INY
+E5/F975: E8           INX
+E5/F976: E8           INX
+E5/F977: E0 20 00     CPX #$0020
+E5/F97A: D0 A8        BNE $F924
+E5/F97C: 20 16 FA     JSR $FA16       ; reset invalid stars
+E5/F97F: C6 44        DEC $44         ; decrement frame counter
+E5/F981: D0 97        BNE $F91A
+
+; loop forever
+E5/F983: A5 38        LDA $38         ; wait for vblank
+E5/F985: F0 FC        BEQ $F983
+E5/F987: 64 38        STZ $38
+E5/F989: 20 16 FA     JSR $FA16       ; reset invalid stars
+E5/F98C: 80 F5        BRA $F983       ; infinite loop!
+
+; [ Init Star ]
+
+; +Y: pointer to star data
+
+E5/F98E: A6 00        LDX $00
+E5/F990: E6 00        INC $00
+E5/F992: BF 00 FD C0  LDA $C0FD00,X   ; random number
+E5/F996: 85 02        STA $02
+E5/F998: 29 07        AND #$07
+E5/F99A: 85 24        STA $24
+E5/F99C: 99 FC 0C     STA $0CFC,Y     ; horizontal speed
+E5/F99F: A5 02        LDA $02
+E5/F9A1: 29 3F        AND #$3F
+E5/F9A3: 18           CLC
+E5/F9A4: 69 60        ADC #$60
+E5/F9A6: 99 FC 17     STA $17FC,Y     ; x position
+E5/F9A9: A6 02        LDX $02
+E5/F9AB: BF 00 FD C0  LDA $C0FD00,X   ; random number
+E5/F9AF: 85 02        STA $02
+E5/F9B1: 29 07        AND #$07
+E5/F9B3: D0 01        BNE $F9B6
+E5/F9B5: 1A           INC
+E5/F9B6: 99 FD 0C     STA $0CFD,Y     ; vertical speed
+E5/F9B9: 05 24        ORA $24
+E5/F9BB: 85 25        STA $25
+E5/F9BD: A5 02        LDA $02
+E5/F9BF: 29 1F        AND #$1F
+E5/F9C1: 18           CLC
+E5/F9C2: 69 60        ADC #$60
+E5/F9C4: 99 FD 17     STA $17FD,Y     ; y position
+E5/F9C7: A6 02        LDX $02
+E5/F9C9: BF 00 FD C0  LDA $C0FD00,X   ; random number
+E5/F9CD: 29 3F        AND #$3F
+E5/F9CF: 99 FE 0A     STA $0AFE,Y
+E5/F9D2: 29 0F        AND #$0F
+E5/F9D4: D0 01        BNE $F9D7
+E5/F9D6: 1A           INC
+E5/F9D7: 99 FE 0C     STA $0CFE,Y
+E5/F9DA: A5 25        LDA $25
+E5/F9DC: C9 04        CMP #$04
+E5/F9DE: 90 26        BCC $FA06
+E5/F9E0: B9 FE 0C     LDA $0CFE,Y
+E5/F9E3: C9 07        CMP #$07
+E5/F9E5: B0 1F        BCS $FA06
+E5/F9E7: 0A           ASL
+E5/F9E8: 99 FE 0C     STA $0CFE,Y
+E5/F9EB: B9 FE 0A     LDA $0AFE,Y
+E5/F9EE: 4A           LSR
+E5/F9EF: 99 FE 0A     STA $0AFE,Y
+E5/F9F2: 80 12        BRA $FA06
+E5/F9F4: B9 FE 0C     LDA $0CFE,Y
+E5/F9F7: C9 08        CMP #$08
+E5/F9F9: 90 0B        BCC $FA06
+E5/F9FB: 4A           LSR
+E5/F9FC: 99 FE 0C     STA $0CFE,Y
+E5/F9FF: B9 FE 0A     LDA $0AFE,Y
+E5/FA02: 0A           ASL
+E5/FA03: 99 FE 0A     STA $0AFE,Y
+E5/FA06: A9 1F        LDA #$1F        ; graphics pointer
+E5/FA08: 99 FE 17     STA $17FE,Y
+E5/FA0B: A9 38        LDA #$38        ; vhoopppm (highest priority, palette 12)
+E5/FA0D: 99 FF 17     STA $17FF,Y
+E5/FA10: A9 00        LDA #$00        ;
+E5/FA12: 99 FF 0C     STA $0CFF,Y
+E5/FA15: 60           RTS
+
+; [ Reset Invalid Stars ]
+
+E5/FA16: A0 00 02     LDY #$0200
+E5/FA19: B9 FC 0C     LDA $0CFC,Y
+E5/FA1C: 10 03        BPL $FA21       ; branch if star is valid
+E5/FA1E: 20 8E F9     JSR $F98E       ; init star
+E5/FA21: 88           DEY
+E5/FA22: 88           DEY
+E5/FA23: 88           DEY
+E5/FA24: 88           DEY
+E5/FA25: D0 F2        BNE $FA19
+E5/FA27: 60           RTS
+
+; [ Update BG2 Scroll HDMA Table ]
+
+; +X: scroll value (from $3A, 0..12)
+
+E5/FA28: A9 50        LDA #$50
+E5/FA2A: 8D 00 1C     STA $1C00
+E5/FA2D: 9C 01 1C     STZ $1C01
+E5/FA30: 9C 02 1C     STZ $1C02
+E5/FA33: A9 C0        LDA #$C0
+E5/FA35: 8D 03 1C     STA $1C03
+E5/FA38: 64 05        STZ $05
+E5/FA3A: 8A           TXA
+E5/FA3B: 0A           ASL
+E5/FA3C: 85 04        STA $04
+E5/FA3E: A6 04        LDX $04
+E5/FA40: A0 00 00     LDY #$0000
+E5/FA43: BF 1E FE E5  LDA $E5FE1E,X   ; bg2 scroll hdma data
+E5/FA47: 99 04 1C     STA $1C04,Y
+E5/FA4A: E8           INX
+E5/FA4B: C8           INY
+E5/FA4C: C0 40 00     CPY #$0040
+E5/FA4F: D0 F2        BNE $FA43
+E5/FA51: A9 00        LDA #$00
+E5/FA53: 99 04 1C     STA $1C04,Y
+E5/FA56: 60           RTS
+
+; [ Update Sprite Data ]
+
+E5/FA57: A0 80 00     LDY #$0080
+E5/FA5A: A5 3E        LDA $3E
+E5/FA5C: 29 03        AND #$03
+E5/FA5E: 0A           ASL
+E5/FA5F: 85 04        STA $04
+E5/FA61: 64 05        STZ $05
+E5/FA63: A6 04        LDX $04
+E5/FA65: FC 16 FE     JSR ($FE16,X)   ; sprite data update jump table
+E5/FA68: E6 3E        INC $3E
+E5/FA6A: 60           RTS
+
+; [ Update Sprites 0-31 ]
+
+; +Y: pointer to sprite data
+
+E5/FA6B: B9 FC 17     LDA $17FC,Y     ; x position
+E5/FA6E: 30 0D        BMI $FA7D       ; branch if on right half of screen
+E5/FA70: 38           SEC
+E5/FA71: F9 FC 0C     SBC $0CFC,Y     ; subtract horizontal speed
+E5/FA74: B0 14        BCS $FA8A
+E5/FA76: A9 FF        LDA #$FF
+E5/FA78: 99 FC 0C     STA $0CFC,Y
+E5/FA7B: 80 67        BRA $FAE4
+E5/FA7D: 18           CLC
+E5/FA7E: 79 FC 0C     ADC $0CFC,Y     ; add horizontal speed
+E5/FA81: 90 07        BCC $FA8A
+E5/FA83: A9 FF        LDA #$FF
+E5/FA85: 99 FC 0C     STA $0CFC,Y
+E5/FA88: 80 5A        BRA $FAE4
+E5/FA8A: 99 FC 17     STA $17FC,Y     ; set new x position
+E5/FA8D: B9 FD 17     LDA $17FD,Y     ; y position
+E5/FA90: C9 70        CMP #$70
+E5/FA92: B0 0D        BCS $FAA1       ; branch if on bottom half of screen
+E5/FA94: 38           SEC
+E5/FA95: F9 FD 0C     SBC $0CFD,Y     ; subtract vertical speed
+E5/FA98: B0 16        BCS $FAB0
+E5/FA9A: A9 FF        LDA #$FF
+E5/FA9C: 99 FC 0C     STA $0CFC,Y
+E5/FA9F: 80 43        BRA $FAE4
+E5/FAA1: 18           CLC
+E5/FAA2: 79 FD 0C     ADC $0CFD,Y     ; add vertical speed
+E5/FAA5: C9 E0        CMP #$E0
+E5/FAA7: 90 07        BCC $FAB0
+E5/FAA9: A9 FF        LDA #$FF
+E5/FAAB: 99 FC 0C     STA $0CFC,Y
+E5/FAAE: 80 34        BRA $FAE4
+E5/FAB0: 99 FD 17     STA $17FD,Y     ; set new y position
+E5/FAB3: B9 FE 0A     LDA $0AFE,Y     ;
+E5/FAB6: 18           CLC
+E5/FAB7: 79 FE 0C     ADC $0CFE,Y     ;
+E5/FABA: 90 02        BCC $FABE
+E5/FABC: A9 FF        LDA #$FF
+E5/FABE: 99 FE 0A     STA $0AFE,Y
+E5/FAC1: C9 40        CMP #$40
+E5/FAC3: 90 1F        BCC $FAE4
+E5/FAC5: C9 C0        CMP #$C0
+E5/FAC7: B0 04        BCS $FACD
+E5/FAC9: A9 0F        LDA #$0F        ; tile 15
+E5/FACB: 80 14        BRA $FAE1
+E5/FACD: C9 F0        CMP #$F0
+E5/FACF: B0 09        BCS $FADA
+E5/FAD1: A9 01        LDA #$01        ;
+E5/FAD3: 20 6B FC     JSR $FC6B       ;
+E5/FAD6: A9 0E        LDA #$0E        ; tile 14
+E5/FAD8: 80 07        BRA $FAE1
+E5/FADA: A9 02        LDA #$02        ;
+E5/FADC: 20 6B FC     JSR $FC6B       ;
+E5/FADF: A9 0D        LDA #$0D        ; tile 13
+E5/FAE1: 99 FE 17     STA $17FE,Y     ; set graphics pointer
+E5/FAE4: 88           DEY             ; next sprite
+E5/FAE5: 88           DEY
+E5/FAE6: 88           DEY
+E5/FAE7: 88           DEY
+E5/FAE8: D0 81        BNE $FA6B
+E5/FAEA: 60           RTS
+
+; [ Update Sprites 32-63 ]
+
+E5/FAEB: B9 7C 18     LDA $187C,Y
+E5/FAEE: 30 0D        BMI $FAFD
+E5/FAF0: 38           SEC
+E5/FAF1: F9 7C 0D     SBC $0D7C,Y
+E5/FAF4: B0 14        BCS $FB0A
+E5/FAF6: A9 FF        LDA #$FF
+E5/FAF8: 99 7C 0D     STA $0D7C,Y
+E5/FAFB: 80 67        BRA $FB64
+E5/FAFD: 18           CLC
+E5/FAFE: 79 7C 0D     ADC $0D7C,Y
+E5/FB01: 90 07        BCC $FB0A
+E5/FB03: A9 FF        LDA #$FF
+E5/FB05: 99 7C 0D     STA $0D7C,Y
+E5/FB08: 80 5A        BRA $FB64
+E5/FB0A: 99 7C 18     STA $187C,Y
+E5/FB0D: B9 7D 18     LDA $187D,Y
+E5/FB10: C9 70        CMP #$70
+E5/FB12: B0 0D        BCS $FB21
+E5/FB14: 38           SEC
+E5/FB15: F9 7D 0D     SBC $0D7D,Y
+E5/FB18: B0 16        BCS $FB30
+E5/FB1A: A9 FF        LDA #$FF
+E5/FB1C: 99 7C 0D     STA $0D7C,Y
+E5/FB1F: 80 43        BRA $FB64
+E5/FB21: 18           CLC
+E5/FB22: 79 7D 0D     ADC $0D7D,Y
+E5/FB25: C9 E0        CMP #$E0
+E5/FB27: 90 07        BCC $FB30
+E5/FB29: A9 FF        LDA #$FF
+E5/FB2B: 99 7C 0D     STA $0D7C,Y
+E5/FB2E: 80 34        BRA $FB64
+E5/FB30: 99 7D 18     STA $187D,Y
+E5/FB33: B9 7E 0B     LDA $0B7E,Y
+E5/FB36: 18           CLC
+E5/FB37: 79 7E 0D     ADC $0D7E,Y
+E5/FB3A: 90 02        BCC $FB3E
+E5/FB3C: A9 FF        LDA #$FF
+E5/FB3E: 99 7E 0B     STA $0B7E,Y
+E5/FB41: C9 40        CMP #$40
+E5/FB43: 90 1F        BCC $FB64
+E5/FB45: C9 C0        CMP #$C0
+E5/FB47: B0 04        BCS $FB4D
+E5/FB49: A9 0F        LDA #$0F
+E5/FB4B: 80 14        BRA $FB61
+E5/FB4D: C9 F0        CMP #$F0
+E5/FB4F: B0 09        BCS $FB5A
+E5/FB51: A9 01        LDA #$01
+E5/FB53: 20 88 FC     JSR $FC88
+E5/FB56: A9 0E        LDA #$0E
+E5/FB58: 80 07        BRA $FB61
+E5/FB5A: A9 02        LDA #$02
+E5/FB5C: 20 88 FC     JSR $FC88
+E5/FB5F: A9 0D        LDA #$0D
+E5/FB61: 99 7E 18     STA $187E,Y
+E5/FB64: 88           DEY
+E5/FB65: 88           DEY
+E5/FB66: 88           DEY
+E5/FB67: 88           DEY
+E5/FB68: D0 81        BNE $FAEB
+E5/FB6A: 60           RTS
+
+; [ Update Sprites 64-95 ]
+
+E5/FB6B: B9 FC 18     LDA $18FC,Y
+E5/FB6E: 30 0D        BMI $FB7D
+E5/FB70: 38           SEC
+E5/FB71: F9 FC 0D     SBC $0DFC,Y
+E5/FB74: B0 14        BCS $FB8A
+E5/FB76: A9 FF        LDA #$FF
+E5/FB78: 99 FC 0D     STA $0DFC,Y
+E5/FB7B: 80 67        BRA $FBE4
+E5/FB7D: 18           CLC
+E5/FB7E: 79 FC 0D     ADC $0DFC,Y
+E5/FB81: 90 07        BCC $FB8A
+E5/FB83: A9 FF        LDA #$FF
+E5/FB85: 99 FC 0D     STA $0DFC,Y
+E5/FB88: 80 5A        BRA $FBE4
+E5/FB8A: 99 FC 18     STA $18FC,Y
+E5/FB8D: B9 FD 18     LDA $18FD,Y
+E5/FB90: C9 70        CMP #$70
+E5/FB92: B0 0D        BCS $FBA1
+E5/FB94: 38           SEC
+E5/FB95: F9 FD 0D     SBC $0DFD,Y
+E5/FB98: B0 16        BCS $FBB0
+E5/FB9A: A9 FF        LDA #$FF
+E5/FB9C: 99 FC 0D     STA $0DFC,Y
+E5/FB9F: 80 43        BRA $FBE4
+E5/FBA1: 18           CLC
+E5/FBA2: 79 FD 0D     ADC $0DFD,Y
+E5/FBA5: C9 E0        CMP #$E0
+E5/FBA7: 90 07        BCC $FBB0
+E5/FBA9: A9 FF        LDA #$FF
+E5/FBAB: 99 FC 0D     STA $0DFC,Y
+E5/FBAE: 80 34        BRA $FBE4
+E5/FBB0: 99 FD 18     STA $18FD,Y
+E5/FBB3: B9 FE 0B     LDA $0BFE,Y
+E5/FBB6: 18           CLC
+E5/FBB7: 79 FE 0D     ADC $0DFE,Y
+E5/FBBA: 90 02        BCC $FBBE
+E5/FBBC: A9 FF        LDA #$FF
+E5/FBBE: 99 FE 0B     STA $0BFE,Y
+E5/FBC1: C9 40        CMP #$40
+E5/FBC3: 90 1F        BCC $FBE4
+E5/FBC5: C9 C0        CMP #$C0
+E5/FBC7: B0 04        BCS $FBCD
+E5/FBC9: A9 0F        LDA #$0F
+E5/FBCB: 80 14        BRA $FBE1
+E5/FBCD: C9 F0        CMP #$F0
+E5/FBCF: B0 09        BCS $FBDA
+E5/FBD1: A9 01        LDA #$01
+E5/FBD3: 20 A5 FC     JSR $FCA5
+E5/FBD6: A9 0E        LDA #$0E
+E5/FBD8: 80 07        BRA $FBE1
+E5/FBDA: A9 02        LDA #$02
+E5/FBDC: 20 A5 FC     JSR $FCA5
+E5/FBDF: A9 0D        LDA #$0D
+E5/FBE1: 99 FE 18     STA $18FE,Y
+E5/FBE4: 88           DEY
+E5/FBE5: 88           DEY
+E5/FBE6: 88           DEY
+E5/FBE7: 88           DEY
+E5/FBE8: D0 81        BNE $FB6B
+E5/FBEA: 60           RTS
+
+; [ Update Sprites 96-127 ]
+
+E5/FBEB: B9 7C 19     LDA $197C,Y
+E5/FBEE: 30 0D        BMI $FBFD
+E5/FBF0: 38           SEC
+E5/FBF1: F9 7C 0E     SBC $0E7C,Y
+E5/FBF4: B0 14        BCS $FC0A
+E5/FBF6: A9 FF        LDA #$FF
+E5/FBF8: 99 7C 0E     STA $0E7C,Y
+E5/FBFB: 80 67        BRA $FC64
+E5/FBFD: 18           CLC
+E5/FBFE: 79 7C 0E     ADC $0E7C,Y
+E5/FC01: 90 07        BCC $FC0A
+E5/FC03: A9 FF        LDA #$FF
+E5/FC05: 99 7C 0E     STA $0E7C,Y
+E5/FC08: 80 5A        BRA $FC64
+E5/FC0A: 99 7C 19     STA $197C,Y
+E5/FC0D: B9 7D 19     LDA $197D,Y
+E5/FC10: C9 70        CMP #$70
+E5/FC12: B0 0D        BCS $FC21
+E5/FC14: 38           SEC
+E5/FC15: F9 7D 0E     SBC $0E7D,Y
+E5/FC18: B0 16        BCS $FC30
+E5/FC1A: A9 FF        LDA #$FF
+E5/FC1C: 99 7C 0E     STA $0E7C,Y
+E5/FC1F: 80 43        BRA $FC64
+E5/FC21: 18           CLC
+E5/FC22: 79 7D 0E     ADC $0E7D,Y
+E5/FC25: C9 E0        CMP #$E0
+E5/FC27: 90 07        BCC $FC30
+E5/FC29: A9 FF        LDA #$FF
+E5/FC2B: 99 7C 0E     STA $0E7C,Y
+E5/FC2E: 80 34        BRA $FC64
+E5/FC30: 99 7D 19     STA $197D,Y
+E5/FC33: B9 7E 0C     LDA $0C7E,Y
+E5/FC36: 18           CLC
+E5/FC37: 79 7E 0E     ADC $0E7E,Y
+E5/FC3A: 90 02        BCC $FC3E
+E5/FC3C: A9 FF        LDA #$FF
+E5/FC3E: 99 7E 0C     STA $0C7E,Y
+E5/FC41: C9 40        CMP #$40
+E5/FC43: 90 1F        BCC $FC64
+E5/FC45: C9 C0        CMP #$C0
+E5/FC47: B0 04        BCS $FC4D
+E5/FC49: A9 0F        LDA #$0F
+E5/FC4B: 80 14        BRA $FC61
+E5/FC4D: C9 F0        CMP #$F0
+E5/FC4F: B0 09        BCS $FC5A
+E5/FC51: A9 01        LDA #$01
+E5/FC53: 20 C2 FC     JSR $FCC2
+E5/FC56: A9 0E        LDA #$0E
+E5/FC58: 80 07        BRA $FC61
+E5/FC5A: A9 02        LDA #$02
+E5/FC5C: 20 C2 FC     JSR $FCC2
+E5/FC5F: A9 0D        LDA #$0D
+E5/FC61: 99 7E 19     STA $197E,Y
+E5/FC64: 88           DEY
+E5/FC65: 88           DEY
+E5/FC66: 88           DEY
+E5/FC67: 88           DEY
+E5/FC68: D0 81        BNE $FBEB
+E5/FC6A: 60           RTS
+
+; [ ??? Sprites 0-31 ]
+
+E5/FC6B: D9 FF 0C     CMP $0CFF,Y
+E5/FC6E: F0 17        BEQ $FC87
+E5/FC70: 99 FF 0C     STA $0CFF,Y
+E5/FC73: B9 FC 0C     LDA $0CFC,Y
+E5/FC76: 4A           LSR
+E5/FC77: 79 FC 0C     ADC $0CFC,Y
+E5/FC7A: 99 FC 0C     STA $0CFC,Y
+E5/FC7D: B9 FD 0C     LDA $0CFD,Y
+E5/FC80: 4A           LSR
+E5/FC81: 79 FD 0C     ADC $0CFD,Y
+E5/FC84: 99 FD 0C     STA $0CFD,Y
+E5/FC87: 60           RTS
+
+; [ ??? Sprites 32-63 ]
+
+E5/FC88: D9 7F 0D     CMP $0D7F,Y
+E5/FC8B: F0 17        BEQ $FCA4
+E5/FC8D: 99 7F 0D     STA $0D7F,Y
+E5/FC90: B9 7C 0D     LDA $0D7C,Y
+E5/FC93: 4A           LSR
+E5/FC94: 79 7C 0D     ADC $0D7C,Y
+E5/FC97: 99 7C 0D     STA $0D7C,Y
+E5/FC9A: B9 7D 0D     LDA $0D7D,Y
+E5/FC9D: 4A           LSR
+E5/FC9E: 79 7D 0D     ADC $0D7D,Y
+E5/FCA1: 99 7D 0D     STA $0D7D,Y
+E5/FCA4: 60           RTS
+
+; [ ??? Sprites 64-95 ]
+
+E5/FCA5: D9 FF 0D     CMP $0DFF,Y
+E5/FCA8: F0 17        BEQ $FCC1
+E5/FCAA: 99 FF 0D     STA $0DFF,Y
+E5/FCAD: B9 FC 0D     LDA $0DFC,Y
+E5/FCB0: 4A           LSR
+E5/FCB1: 79 FC 0D     ADC $0DFC,Y
+E5/FCB4: 99 FC 0D     STA $0DFC,Y
+E5/FCB7: B9 FD 0D     LDA $0DFD,Y
+E5/FCBA: 4A           LSR
+E5/FCBB: 79 FD 0D     ADC $0DFD,Y
+E5/FCBE: 99 FD 0D     STA $0DFD,Y
+E5/FCC1: 60           RTS
+
+; [ ??? Sprites 96-127 ]
+
+E5/FCC2: D9 7F 0E     CMP $0E7F,Y
+E5/FCC5: F0 17        BEQ $FCDE
+E5/FCC7: 99 7F 0E     STA $0E7F,Y
+E5/FCCA: B9 7C 0E     LDA $0E7C,Y
+E5/FCCD: 4A           LSR
+E5/FCCE: 79 7C 0E     ADC $0E7C,Y
+E5/FCD1: 99 7C 0E     STA $0E7C,Y
+E5/FCD4: B9 7D 0E     LDA $0E7D,Y
+E5/FCD7: 4A           LSR
+E5/FCD8: 79 7D 0E     ADC $0E7D,Y
+E5/FCDB: 99 7D 0E     STA $0E7D,Y
+E5/FCDE: 60           RTS
+
+; [ The End NMI ]
+
+E5/FCDF: 8B           PHB
+E5/FCE0: 0B           PHD
+E5/FCE1: 08           PHP
+E5/FCE2: C2 20        REP #$20
+E5/FCE4: C2 10        REP #$10
+E5/FCE6: 48           PHA
+E5/FCE7: DA           PHX
+E5/FCE8: 5A           PHY
+E5/FCE9: E2 20        SEP #$20
+E5/FCEB: A9 00        LDA #$00
+E5/FCED: 48           PHA
+E5/FCEE: AB           PLB
+E5/FCEF: A2 00 05     LDX #$0500      ; set dp to $0500
+E5/FCF2: DA           PHX
+E5/FCF3: 2B           PLD
+E5/FCF4: A9 10        LDA #$10
+E5/FCF6: A9 00        LDA #$00
+E5/FCF8: 8D 0C 42     STA $420C
+E5/FCFB: A9 00        LDA #$00
+E5/FCFD: 8D 02 21     STA $2102
+E5/FD00: 8D 03 21     STA $2103
+E5/FD03: A9 00        LDA #$00
+E5/FD05: 8D 00 43     STA $4300
+E5/FD08: A9 04        LDA #$04        ; $1800 -> $2104 (sprite data)
+E5/FD0A: 8D 01 43     STA $4301
+E5/FD0D: A9 00        LDA #$00
+E5/FD0F: 8D 02 43     STA $4302
+E5/FD12: A9 18        LDA #$18
+E5/FD14: 8D 03 43     STA $4303
+E5/FD17: A9 00        LDA #$00
+E5/FD19: 8D 04 43     STA $4304
+E5/FD1C: A9 20        LDA #$20        ; copy $0200 bytes
+E5/FD1E: 8D 05 43     STA $4305
+E5/FD21: A9 02        LDA #$02
+E5/FD23: 8D 06 43     STA $4306
+E5/FD26: A9 00        LDA #$00
+E5/FD28: 8D 07 43     STA $4307
+E5/FD2B: A9 01        LDA #$01
+E5/FD2D: 8D 0B 42     STA $420B       ; enable dma
+E5/FD30: A9 C0        LDA #$C0
+E5/FD32: 8D 21 21     STA $2121       ; update palette 12
+E5/FD35: A9 00        LDA #$00
+E5/FD37: 8D 00 43     STA $4300
+E5/FD3A: A9 22        LDA #$22        ; $0980 -> $2122 (palette data)
+E5/FD3C: 8D 01 43     STA $4301
+E5/FD3F: A9 80        LDA #$80
+E5/FD41: 8D 02 43     STA $4302
+E5/FD44: A9 09        LDA #$09
+E5/FD46: 8D 03 43     STA $4303
+E5/FD49: A9 00        LDA #$00
+E5/FD4B: 8D 04 43     STA $4304
+E5/FD4E: A9 20        LDA #$20        ; copy 32 bytes (16 colors)
+E5/FD50: 8D 05 43     STA $4305
+E5/FD53: A9 00        LDA #$00
+E5/FD55: 8D 06 43     STA $4306
+E5/FD58: A9 00        LDA #$00
+E5/FD5A: 8D 07 43     STA $4307
+E5/FD5D: A9 01        LDA #$01
+E5/FD5F: 8D 0B 42     STA $420B       ; enable dma
+E5/FD62: A9 30        LDA #$30
+E5/FD64: 8D 21 21     STA $2121       ; update palette 3
+E5/FD67: A9 00        LDA #$00
+E5/FD69: 8D 00 43     STA $4300
+E5/FD6C: A9 22        LDA #$22        ; $09A0 -> $2122 (palette data)
+E5/FD6E: 8D 01 43     STA $4301
+E5/FD71: A9 A0        LDA #$A0
+E5/FD73: 8D 02 43     STA $4302
+E5/FD76: A9 09        LDA #$09
+E5/FD78: 8D 03 43     STA $4303
+E5/FD7B: A9 00        LDA #$00
+E5/FD7D: 8D 04 43     STA $4304
+E5/FD80: A9 20        LDA #$20        ; copy 32 bytes (16 colors)
+E5/FD82: 8D 05 43     STA $4305
+E5/FD85: A9 00        LDA #$00
+E5/FD87: 8D 06 43     STA $4306
+E5/FD8A: A9 00        LDA #$00
+E5/FD8C: 8D 07 43     STA $4307
+E5/FD8F: A9 01        LDA #$01
+E5/FD91: 8D 0B 42     STA $420B       ; enable dma
+E5/FD94: 20 57 FA     JSR $FA57       ; update sprite data
+E5/FD97: E6 38        INC $38         ; set vblank flag
+E5/FD99: C6 3C        DEC $3C         ; decrement bg2 scroll counter
+E5/FD9B: D0 14        BNE $FDB1
+E5/FD9D: A9 06        LDA #$06
+E5/FD9F: 85 3C        STA $3C
+E5/FDA1: A6 3A        LDX $3A
+E5/FDA3: 20 28 FA     JSR $FA28       ; update bg2 scroll hdma table (every 6 frames)
+E5/FDA6: A5 3A        LDA $3A         ; increment bg2 scroll value
+E5/FDA8: 1A           INC
+E5/FDA9: C9 0C        CMP #$0C
+E5/FDAB: 90 02        BCC $FDAF
+E5/FDAD: A9 00        LDA #$00
+E5/FDAF: 85 3A        STA $3A
+E5/FDB1: A9 01        LDA #$01        ; set up hdma channel #7 / $1B00 -> $2126 (window 1 position)
+E5/FDB3: 8D 70 43     STA $4370
+E5/FDB6: A9 26        LDA #$26
+E5/FDB8: 8D 71 43     STA $4371
+E5/FDBB: A9 00        LDA #$00
+E5/FDBD: 8D 72 43     STA $4372
+E5/FDC0: A9 1B        LDA #$1B
+E5/FDC2: 8D 73 43     STA $4373
+E5/FDC5: A9 00        LDA #$00
+E5/FDC7: 8D 74 43     STA $4374
+E5/FDCA: 8D 77 43     STA $4377
+E5/FDCD: A9 01        LDA #$01        ; set up hdma channel #6 / $1B00 -> $2128 (window 2 position)
+E5/FDCF: 8D 60 43     STA $4360
+E5/FDD2: A9 28        LDA #$28
+E5/FDD4: 8D 61 43     STA $4361
+E5/FDD7: A9 00        LDA #$00
+E5/FDD9: 8D 62 43     STA $4362
+E5/FDDC: A9 1B        LDA #$1B
+E5/FDDE: 8D 63 43     STA $4363
+E5/FDE1: A9 00        LDA #$00
+E5/FDE3: 8D 64 43     STA $4364
+E5/FDE6: 8D 67 43     STA $4367
+E5/FDE9: A9 02        LDA #$02        ; set up hdma channel #5 / $1C00 -> $2110 (bg2 vertical scroll)
+E5/FDEB: 8D 50 43     STA $4350
+E5/FDEE: A9 10        LDA #$10
+E5/FDF0: 8D 51 43     STA $4351
+E5/FDF3: A9 00        LDA #$00
+E5/FDF5: 8D 52 43     STA $4352
+E5/FDF8: A9 1C        LDA #$1C
+E5/FDFA: 8D 53 43     STA $4353
+E5/FDFD: A9 00        LDA #$00
+E5/FDFF: 8D 54 43     STA $4354
+E5/FE02: 8D 57 43     STA $4357
+E5/FE05: A9 E0        LDA #$E0
+E5/FE07: 8D 0C 42     STA $420C       ; enable hdma channel #5, #6, #7
+E5/FE0A: C2 20        REP #$20
+E5/FE0C: C2 10        REP #$10
+E5/FE0E: 7A           PLY
+E5/FE0F: FA           PLX
+E5/FE10: 68           PLA
+E5/FE11: 28           PLP
+E5/FE12: 2B           PLD
+E5/FE13: AB           PLB
+E5/FE14: 40           RTI
+
+; [ The End IRQ ]
+
+E5/FE15: 40           RTI
+
+; sprite data update jump table
+E5/FE16:              .DW $FA6B, $FAEB, $FB6B, $FBEB
+
+; bg2 scroll hdma data
+E5/FE1E:              .DW $00AC, $00AD, $00AE, $00AE, $00AE, $00AD, $00AC, $00AB
+E5/FE2E:              .DW $00AA, $00AA, $00AA, $00AB, $00AC, $00AD, $00AE, $00AE
+E5/FE3E:              .DW $00AE, $00AD, $00AC, $00AB, $00AA, $00AA, $00AA, $00AB
+E5/FE4E:              .DW $00AC, $00AD, $00AE, $00AE, $00AE, $00AD, $00AC, $00AB
+E5/FE5E:              .DW $00AA, $00AA, $00AA, $00AB, $00AC, $00AD, $00AE, $00AE
+E5/FE6E:              .DW $00AE, $00AD, $00AC, $00AB, $00AA, $00AA, $00AA, $00AB
+E5/FE7E:              .DW $00AC, $00AD, $00AE, $00AE, $00AE, $00AD, $00AC, $00AB
+E5/FE8E:              .DW $00AA, $00AA, $00AA, $00AB, $00AC, $00AD, $00AE, $00AE
+E5/FE9E:              .DW $00AE, $00AD, $00AC, $00AB, $00AA, $00AA, $00AA, $00AB
+E5/FEAE:              .DW $00AC, $00AD, $00AE, $00AE, $00AE, $00AD, $00AC, $00AB
+E5/FEBE:              .DW $00AA, $00AA, $00AA, $00AB

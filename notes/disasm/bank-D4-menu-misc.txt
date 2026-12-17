@@ -1,0 +1,511 @@
+; From https://github.com/everything8215/ff6/blob/main/notes/ff3u.asm
+
+; -------------------------------------------[ Menu: Misc. ]--------------------------------------------
+
+; [ Clear Party Character Data ]
+
+D4/CA00: 64 75        STZ $75         ; clear battle order
+D4/CA02: 64 76        STZ $76
+D4/CA04: 64 77        STZ $77
+D4/CA06: 64 78        STZ $78
+D4/CA08: A4 00        LDY $00
+D4/CA0A: 84 6D        STY $6D         ; clear character data pointers
+D4/CA0C: 84 6F        STY $6F
+D4/CA0E: 84 71        STY $71
+D4/CA10: 84 73        STY $73
+D4/CA12: A9 FF        LDA #$FF
+D4/CA14: 85 69        STA $69         ; set character numbers to $FF (no character)
+D4/CA16: 85 6A        STA $6A
+D4/CA18: 85 6B        STA $6B
+D4/CA1A: 85 6C        STA $6C
+D4/CA1C: 6B           RTL
+
+; [ init hdma for menu window gradient bars ]
+
+; A: 0 = normal, 1 = save select, 2 = colosseum
+
+D4/CA1D: EB           XBA
+D4/CA1E: A5 00        LDA $00
+D4/CA20: EB           XBA
+D4/CA21: 0A           ASL
+D4/CA22: AA           TAX
+D4/CA23: C2 20        REP #$20
+D4/CA25: BF 7C CA D4  LDA $D4CA7C,X
+D4/CA29: 8D 32 43     STA $4332
+D4/CA2C: BF 71 CA D4  LDA $D4CA71,X
+D4/CA30: 8D 42 43     STA $4342
+D4/CA33: E2 20        SEP #$20
+D4/CA35: 9C 30 43     STZ $4330
+D4/CA38: A9 32        LDA #$32
+D4/CA3A: 8D 31 43     STA $4331
+D4/CA3D: A9 D4        LDA #$D4
+D4/CA3F: 8D 34 43     STA $4334
+D4/CA42: 8D 37 43     STA $4337
+D4/CA45: 8D 44 43     STA $4344
+D4/CA48: 8D 47 43     STA $4347
+D4/CA4B: 9C 40 43     STZ $4340
+D4/CA4E: A9 31        LDA #$31
+D4/CA50: 8D 41 43     STA $4341
+D4/CA53: A9 18        LDA #$18
+D4/CA55: 04 43        TSB $43
+D4/CA57: A9 80        LDA #$80
+D4/CA59: 8D 30 21     STA $2130
+D4/CA5C: A9 82        LDA #$82
+D4/CA5E: 8D 31 21     STA $2131
+D4/CA61: A9 17        LDA #$17
+D4/CA63: 8D 2C 21     STA $212C
+D4/CA66: A9 17        LDA #$17
+D4/CA68: 8D 2D 21     STA $212D
+D4/CA6B: A9 E0        LDA #$E0
+D4/CA6D: 8D 32 21     STA $2132
+D4/CA70: 6B           RTL
+
+D4/CA71:              .DW $CA77, $CAB3, $CAC4
+
+; add/sub hdma data for normal menu window
+D4/CA77:              .DB $70, $02, $70, $82, $00
+
+D4/CA7C:              .DW $CA82, $CACD, $CB42
+
+; fixed color hdma data for normal menu window
+D4/CA82:              .DB $0A, $EB, $0A, $EA, $0A, $E9, $0A, $E8, $0A, $E7, $0A, $E6, $0A, $E5, $0A, $E4
+D4/CA92:              .DB $0A, $E3, $0A, $E2, $0A, $E1, $0A, $E0, $0A, $E1, $0A, $E2, $0A, $E3, $0A, $E4
+D4/CAA2:              .DB $0A, $E5, $0A, $E6, $0A, $E7, $0A, $E8, $0A, $E9, $0A, $EA, $0A, $EB, $0A, $EC
+D4/CAB2:              .DB $00
+
+; add/sub hdma data for save select menu window
+D4/CAB3:              .DB $1F, $02, $10, $82, $1C, $02, $1C, $82, $1C, $02, $1C, $82, $1C, $02, $1C, $82
+D4/CAC3:              .DB $00
+
+; add/sub hdma data for colosseum menu window
+D4/CAC4:              .DB $17, $02, $78, $82, $24, $02, $24, $82, $00
+
+; fixed color hdma data for save select menu window
+D4/CACD:              .DB $0F, $E0, $02, $E7, $02, $E6, $02, $E5, $02, $E4, $02, $E3, $02, $E2, $02, $E1
+D4/CADD:              .DB $02, $E0, $02, $E1, $02, $E2, $02, $E3, $02, $E4, $02, $E5, $02, $E6, $02, $E7
+D4/CAED:              .DB $04, $E7, $04, $E6, $04, $E5, $04, $E4, $04, $E3, $04, $E2, $04, $E1, $04, $E0
+D4/CAFD:              .DB $04, $E1, $04, $E2, $04, $E3, $04, $E4, $04, $E5, $04, $E6, $04, $E7, $04, $E6
+D4/CB0D:              .DB $04, $E5, $04, $E4, $04, $E3, $04, $E2, $04, $E1, $04, $E0, $04, $E1, $04, $E2
+D4/CB1D:              .DB $04, $E3, $04, $E4, $04, $E5, $04, $E6, $04, $E7, $04, $E6, $04, $E5, $04, $E4
+D4/CB2D:              .DB $04, $E3, $04, $E2, $04, $E1, $04, $E0, $04, $E1, $04, $E2, $04, $E3, $04, $E4
+D4/CB3D:              .DB $04, $E5, $04, $E6, $00
+
+; fixed color hdma data for colosseum menu window
+D4/CB42:              .DB $07, $E0, $02, $E7, $02, $E6, $02, $E5, $02, $E4, $02, $E3, $02, $E2, $02, $E1
+D4/CB52:              .DB $02, $E0, $02, $E1, $02, $E2, $02, $E3, $02, $E4, $02, $E5, $02, $E6, $03, $E7
+D4/CB62:              .DB $67, $E0, $02, $EA, $04, $E9, $04, $E8, $04, $E7, $04, $E6, $04, $E5, $04, $E4
+D4/CB72:              .DB $04, $E3, $04, $E2, $04, $E1, $04, $E0, $04, $E1, $04, $E2, $04, $E3, $04, $E4
+D4/CB82:              .DB $04, $E5, $04, $E6, $04, $E7, $04, $E8, $04, $E9, $02, $EA, $00
+
+; [ Init HDMA for Mode 7 Variables ]
+
+D4/CB8F: A9 42        LDA #$42
+D4/CB91: 8D 40 43     STA $4340
+D4/CB94: 8D 50 43     STA $4350
+D4/CB97: 8D 60 43     STA $4360
+D4/CB9A: 8D 70 43     STA $4370
+D4/CB9D: A9 1B        LDA #$1B
+D4/CB9F: 8D 41 43     STA $4341
+D4/CBA2: 1A           INC
+D4/CBA3: 8D 51 43     STA $4351
+D4/CBA6: 1A           INC
+D4/CBA7: 8D 61 43     STA $4361
+D4/CBAA: 1A           INC
+D4/CBAB: 8D 71 43     STA $4371
+D4/CBAE: A0 E7 CB     LDY #$CBE7
+D4/CBB1: 8C 42 43     STY $4342
+D4/CBB4: A0 EE CB     LDY #$CBEE
+D4/CBB7: 8C 52 43     STY $4352
+D4/CBBA: A0 F5 CB     LDY #$CBF5
+D4/CBBD: 8C 62 43     STY $4362
+D4/CBC0: A0 E7 CB     LDY #$CBE7
+D4/CBC3: 8C 72 43     STY $4372
+D4/CBC6: A9 D4        LDA #$D4
+D4/CBC8: 8D 44 43     STA $4344
+D4/CBCB: 8D 54 43     STA $4354
+D4/CBCE: 8D 64 43     STA $4364
+D4/CBD1: 8D 74 43     STA $4374
+D4/CBD4: A9 00        LDA #$00
+D4/CBD6: 8D 47 43     STA $4347
+D4/CBD9: 8D 57 43     STA $4357
+D4/CBDC: 8D 67 43     STA $4367
+D4/CBDF: 8D 77 43     STA $4377
+D4/CBE2: A9 F0        LDA #$F0
+D4/CBE4: 04 43        TSB $43
+D4/CBE6: 6B           RTL
+
+; M7A & M7D HDMA table
+D4/CBE7:              .DB $FB \ .DW $0604
+                      .DB $E5 \ .DW $06F8
+					  .DB $00
+; M7B HDMA table
+D4/CBEE:              .DB $FB \ .DW $07C6
+                      .DB $E5 \ .DW $08BA
+					  .DB $00
+; M7C HDMA table
+D4/CBF7:              .DB $FB \ .DW $0988
+                      .DB $E5 \ .DW $0A7C
+					  .DB $00
+
+; [ Init Mode 7 HDMA (credits, airship above clouds) ]
+
+D4/CBFC: A9 43        LDA #$43
+D4/CBFE: 8D 10 43     STA $4310
+D4/CC01: 8D 20 43     STA $4320
+D4/CC04: A9 42        LDA #$42
+D4/CC06: 8D 40 43     STA $4340
+D4/CC09: 8D 50 43     STA $4350
+D4/CC0C: 8D 60 43     STA $4360
+D4/CC0F: 8D 70 43     STA $4370
+D4/CC12: A9 0D        LDA #$0D        ; channel #1 destination = $210D, $210E (bg1 HScroll, vscroll)
+D4/CC14: 8D 11 43     STA $4311
+D4/CC17: A9 1F        LDA #$1F        ; channel #2 destination = $211F, $2120 (center x, y)
+D4/CC19: 8D 21 43     STA $4321
+D4/CC1C: A9 1B        LDA #$1B        ; channel #4 destination = $211B (M7A)
+D4/CC1E: 8D 41 43     STA $4341
+D4/CC21: 1A           INC             ; channel #5 destination = $211C (M7B)
+D4/CC22: 8D 51 43     STA $4351
+D4/CC25: 1A           INC             ; channel #6 destination = $211D (M7C)
+D4/CC26: 8D 61 43     STA $4361
+D4/CC29: 1A           INC             ; channel #7 destination = $211E (M7D)
+D4/CC2A: 8D 71 43     STA $4371
+D4/CC2D: A0 3A CD     LDY #$CD3A      ; channel #1 source = $D4CD3A
+D4/CC30: 8C 12 43     STY $4312
+D4/CC33: A0 41 CD     LDY #$CD41      ; channel #2 source = $D4CD41
+D4/CC36: 8C 22 43     STY $4322
+D4/CC39: A0 25 CD     LDY #$CD25      ; channel #4 source = $D4CD25
+D4/CC3C: 8C 42 43     STY $4342
+D4/CC3F: A0 2C CD     LDY #$CD2C      ; channel #5 source = $D4CD2C
+D4/CC42: 8C 52 43     STY $4352
+D4/CC45: A0 33 CD     LDY #$CD33      ; channel #6 source = $D4CD33
+D4/CC48: 8C 62 43     STY $4362
+D4/CC4B: A0 25 CD     LDY #$CD25      ; channel #7 source = $D4CD25
+D4/CC4E: 8C 72 43     STY $4372
+D4/CC51: A9 D4        LDA #$D4
+D4/CC53: 8D 14 43     STA $4314
+D4/CC56: 8D 24 43     STA $4324
+D4/CC59: 8D 44 43     STA $4344
+D4/CC5C: 8D 54 43     STA $4354
+D4/CC5F: 8D 64 43     STA $4364
+D4/CC62: 8D 74 43     STA $4374
+D4/CC65: A9 00        LDA #$00
+D4/CC67: 8D 47 43     STA $4347
+D4/CC6A: 8D 57 43     STA $4357
+D4/CC6D: 8D 67 43     STA $4367
+D4/CC70: 8D 77 43     STA $4377
+D4/CC73: A9 7E        LDA #$7E
+D4/CC75: 8D 17 43     STA $4317
+D4/CC78: 8D 27 43     STA $4327
+D4/CC7B: A9 04        LDA #$04
+D4/CC7D: 8D 30 43     STA $4330
+D4/CC80: A9 30        LDA #$30        ; channel #3 destination = $2130, $2131, $2132, $2133 (fixed color)
+D4/CC82: 8D 31 43     STA $4331
+D4/CC85: A0 98 CC     LDY #$CC98      ; channel #3 source = $D4CC98
+D4/CC88: 8C 32 43     STY $4332
+D4/CC8B: A9 D4        LDA #$D4
+D4/CC8D: 8D 34 43     STA $4334
+D4/CC90: 8D 37 43     STA $4337
+D4/CC93: A9 FE        LDA #$FE
+D4/CC95: 04 43        TSB $43
+D4/CC97: 6B           RTL
+
+; fixed color HDMA table
+D4/CC98:              .DB $63, $80, $01, $E0, $00
+D4/CC9D:              .DB $01, $80, $01, $E1, $00
+D4/CCA2:              .DB $01, $80, $01, $E2, $00
+D4/CCA7:              .DB $01, $80, $01, $E3, $00
+D4/CCAC:              .DB $01, $80, $01, $E4, $00
+D4/CCB1:              .DB $01, $80, $01, $E5, $00
+D4/CCB6:              .DB $01, $80, $01, $E6, $00
+D4/CCBB:              .DB $01, $80, $01, $E7, $00
+D4/CCC0:              .DB $01, $80, $01, $E8, $00
+D4/CCC5:              .DB $01, $80, $01, $E9, $00
+D4/CCCA:              .DB $01, $80, $01, $EA, $00
+D4/CCCF:              .DB $01, $80, $01, $EB, $00
+D4/CCD4:              .DB $01, $80, $01, $EC, $00
+D4/CCD9:              .DB $02, $80, $01, $EE, $00
+D4/CCDE:              .DB $03, $80, $01, $F0, $00
+D4/CCE3:              .DB $03, $80, $01, $F3, $00
+D4/CCE8:              .DB $02, $80, $01, $F6, $00
+D4/CCED:              .DB $01, $80, $01, $FA, $00
+D4/CCF2:              .DB $01, $80, $01, $FB, $00
+D4/CCF7:              .DB $01, $80, $01, $FC, $00
+D4/CCFC:              .DB $01, $80, $01, $EF, $00
+D4/CD01:              .DB $01, $80, $01, $EC, $00
+D4/CD06:              .DB $01, $80, $01, $EA, $00
+D4/CD0B:              .DB $01, $80, $01, $E6, $00
+D4/CD10:              .DB $01, $80, $01, $E3, $00
+D4/CD15:              .DB $02, $80, $01, $E2, $00
+D4/CD1A:              .DB $03, $80, $01, $E1, $00
+D4/CD1F:              .DB $01, $82, $81, $E0, $00
+D4/CD24:              .DB $00
+
+; M7A & M7D HDMA table
+D4/CD25:              .DB $7C \ .DW $0600
+                      .DB $E4 \ .DW $06F8
+					  .DB $00
+
+; M7B HDMA table
+D4/CD2C:              .DB $7C \ .DW $07C2
+                      .DB $E4 \ .DW $08BA
+					  .DB $00
+
+; M7C HDMA table
+D4/CD33:              .DB $7C \ .DW $0984
+                      .DB $E4 \ .DW $0A7C
+					  .DB $00
+
+; bg1 scroll HDMA table
+D4/CD3A:              .DB $7C \ .DW $B68D
+                      .DB $64 \ .DW $B691
+					  .DB $00
+
+; center x,y position HDMA table
+D4/CD41:              .DB $7C \ .DW $B695
+                      .DB $64 \ .DW $B699
+					  .DB $00
+
+; [ Init Menu Hardware Registers ]
+
+ppu_init:
+D4/CD48: A9 01        LDA #$01
+D4/CD4A: 8D 01 21     STA $2101
+D4/CD4D: A6 00        LDX $00
+D4/CD4F: 8E 02 21     STX $2102
+D4/CD52: A9 09        LDA #$09
+D4/CD54: 8D 05 21     STA $2105
+D4/CD57: A9 00        LDA #$00
+D4/CD59: 8D 06 21     STA $2106
+D4/CD5C: A9 03        LDA #$03
+D4/CD5E: 8D 07 21     STA $2107
+D4/CD61: A9 13        LDA #$13
+D4/CD63: 8D 08 21     STA $2108
+D4/CD66: A9 43        LDA #$43
+D4/CD68: 8D 09 21     STA $2109
+D4/CD6B: A9 65        LDA #$65
+D4/CD6D: 8D 0B 21     STA $210B
+D4/CD70: A9 66        LDA #$66
+D4/CD72: 8D 0C 21     STA $210C
+D4/CD75: 7B           TDC
+D4/CD76: 8D 0C 42     STA $420C
+D4/CD79: 8D 0B 42     STA $420B
+D4/CD7C: 8D 0D 21     STA $210D
+D4/CD7F: 8D 0D 21     STA $210D
+D4/CD82: 8D 0E 21     STA $210E
+D4/CD85: 8D 0E 21     STA $210E
+D4/CD88: 8D 0F 21     STA $210F
+D4/CD8B: 8D 0F 21     STA $210F
+D4/CD8E: 8D 10 21     STA $2110
+D4/CD91: 8D 10 21     STA $2110
+D4/CD94: 8D 11 21     STA $2111
+D4/CD97: 8D 11 21     STA $2111
+D4/CD9A: 8D 12 21     STA $2112
+D4/CD9D: 8D 12 21     STA $2112
+D4/CDA0: 8D 13 21     STA $2113
+D4/CDA3: 8D 13 21     STA $2113
+D4/CDA6: 8D 14 21     STA $2114
+D4/CDA9: 8D 14 21     STA $2114
+D4/CDAC: A9 80        LDA #$80
+D4/CDAE: 8D 15 21     STA $2115
+D4/CDB1: 7B           TDC
+D4/CDB2: AA           TAX
+D4/CDB3: 8E 16 21     STX $2116
+D4/CDB6: 8D 21 21     STA $2121
+D4/CDB9: A9 3F        LDA #$3F
+D4/CDBB: 8D 23 21     STA $2123
+D4/CDBE: A9 33        LDA #$33
+D4/CDC0: 8D 24 21     STA $2124
+D4/CDC3: 8D 25 21     STA $2125
+D4/CDC6: A9 08        LDA #$08
+D4/CDC8: 8D 26 21     STA $2126
+D4/CDCB: 8D 28 21     STA $2128
+D4/CDCE: A9 F7        LDA #$F7
+D4/CDD0: 8D 27 21     STA $2127
+D4/CDD3: 8D 29 21     STA $2129
+D4/CDD6: 7B           TDC
+D4/CDD7: 8D 2F 21     STA $212F
+D4/CDDA: 8D 33 21     STA $2133
+D4/CDDD: 8D 2A 21     STA $212A
+D4/CDE0: 8D 2B 21     STA $212B
+D4/CDE3: A9 1F        LDA #$1F
+D4/CDE5: 8D 2C 21     STA $212C
+D4/CDE8: A9 0F        LDA #$0F
+D4/CDEA: 8D 2D 21     STA $212D
+D4/CDED: A9 0F        LDA #$0F
+D4/CDEF: 8D 2E 21     STA $212E
+D4/CDF2: 6B           RTL
+
+; [ Init Menu RAM ]
+
+D4/CDF3: 7B           TDC
+D4/CDF4: A8           TAY
+D4/CDF5: 84 BB        STY $BB         ; clear MODE7 registers
+D4/CDF7: 84 BD        STY $BD
+D4/CDF9: 84 BF        STY $BF
+D4/CDFB: 84 C1        STY $C1
+D4/CDFD: 84 B7        STY $B7
+D4/CDFF: 84 B9        STY $B9
+D4/CE01: 84 06        STY $06         ; clear controller buttons
+D4/CE03: 84 08        STY $08
+D4/CE05: 84 0C        STY $0C
+D4/CE07: 84 0A        STY $0A
+D4/CE09: 84 97        STY $97         ;
+D4/CE0B: 84 2B        STY $2B         ; clear current thread code pointer
+D4/CE0D: 85 43        STA $43         ; disable HDMA
+D4/CE0F: 85 26        STA $26         ; clear menu/cinematic state
+D4/CE11: 85 25        STA $25         ; clear main menu selection
+D4/CE13: 85 B4        STA $B4         ; use inverse credits palette
+D4/CE15: 85 B5        STA $B5         ; clear mosaic register
+D4/CE17: 85 28        STA $28         ; clear current selection
+D4/CE19: 85 29        STA $29         ; clear high byte of bg data
+D4/CE1B: 85 60        STA $60         ; clear portrait thread data pointers
+D4/CE1D: 85 61        STA $61
+D4/CE1F: 85 62        STA $62
+D4/CE21: 85 63        STA $63
+D4/CE23: 85 46        STA $46         ; clear cursor/scrolling flags
+D4/CE25: 85 66        STA $66         ; clear current saved game slot
+D4/CE27: 85 AE        STA $AE         ; clear current sound effect
+D4/CE29: A9 FF        LDA #$FF
+D4/CE2B: 85 86        STA $86         ; clear cursor positions
+D4/CE2D: 85 88        STA $88
+D4/CE2F: 85 8A        STA $8A
+D4/CE31: 85 8C        STA $8C
+D4/CE33: A9 05        LDA #$05        ;
+D4/CE35: 85 45        STA $45
+D4/CE37: 84 1B        STY $1B         ; DMA 1 destination = $0000 VRAM
+D4/CE39: A0 00 40     LDY #$4000      ; DMA 2 destination = $4000 VRAM
+D4/CE3C: 84 14        STY $14
+D4/CE3E: A0 49 78     LDY #$7849      ; DMA 2 source = $7E7849 (bg3 data)
+D4/CE41: 84 16        STY $16
+D4/CE43: A9 7E        LDA #$7E
+D4/CE45: 85 18        STA $18
+D4/CE47: 85 1F        STA $1F
+D4/CE49: A0 00 10     LDY #$1000      ; DMA 1 & 2 size = $1000
+D4/CE4C: 84 12        STY $12
+D4/CE4E: 84 19        STY $19
+D4/CE50: A9 0C        LDA #$0C        ;
+D4/CE52: 85 B6        STA $B6
+D4/CE54: 6B           RTL
+
+D4/CE55: A9 70        LDA #$70
+D4/CE57: 8F 89 9D 7E  STA $7E9D89
+D4/CE5B: 8F 8B 9D 7E  STA $7E9D8B
+D4/CE5F: A9 11        LDA #$11
+D4/CE61: 8F 8A 9D 7E  STA $7E9D8A
+D4/CE65: 8F 8C 9D 7E  STA $7E9D8C
+D4/CE69: 9C 10 43     STZ $4310
+D4/CE6C: A9 2C        LDA #$2C
+D4/CE6E: 8D 11 43     STA $4311
+D4/CE71: A0 89 9D     LDY #$9D89
+D4/CE74: 8C 12 43     STY $4312
+D4/CE77: A9 7E        LDA #$7E
+D4/CE79: 8D 14 43     STA $4314
+D4/CE7C: A9 7E        LDA #$7E
+D4/CE7E: 8D 17 43     STA $4317
+D4/CE81: A9 02        LDA #$02
+D4/CE83: 04 43        TSB $43
+D4/CE85: 6B           RTL
+
+D4/CE86:              .DB $70, $89, $9D
+D4/CE89:              .DB $70, $89, $9D
+
+; [ Init Hardware Registers (ending character roll) ]
+
+D4/CE8C: A9 03        LDA #$03
+D4/CE8E: 8D 01 21     STA $2101
+D4/CE91: A6 00        LDX $00
+D4/CE93: 8E 02 21     STX $2102
+D4/CE96: A9 09        LDA #$09
+D4/CE98: 8D 05 21     STA $2105
+D4/CE9B: A9 03        LDA #$03
+D4/CE9D: 8D 07 21     STA $2107
+D4/CEA0: A9 11        LDA #$11
+D4/CEA2: 8D 08 21     STA $2108
+D4/CEA5: A9 19        LDA #$19
+D4/CEA7: 8D 09 21     STA $2109
+D4/CEAA: 8D 0A 21     STA $210A
+D4/CEAD: A9 33        LDA #$33
+D4/CEAF: 8D 0B 21     STA $210B
+D4/CEB2: A9 22        LDA #$22
+D4/CEB4: 8D 0C 21     STA $210C
+D4/CEB7: 20 22 CF     JSR $CF22
+D4/CEBA: 9C 30 21     STZ $2130
+D4/CEBD: A9 E0        LDA #$E0
+D4/CEBF: 8D 32 21     STA $2132
+D4/CEC2: A9 17        LDA #$17
+D4/CEC4: 8D 2C 21     STA $212C
+D4/CEC7: A9 02        LDA #$02
+D4/CEC9: 8D 2D 21     STA $212D
+D4/CECC: A9 82        LDA #$82
+D4/CECE: 8D 30 21     STA $2130
+D4/CED1: A9 D1        LDA #$D1
+D4/CED3: 8D 31 21     STA $2131
+D4/CED6: 6B           RTL
+
+; [ Init Hardware Registers (ending credits) ]
+
+D4/CED7: A9 03        LDA #$03
+D4/CED9: 8D 01 21     STA $2101
+D4/CEDC: A6 00        LDX $00
+D4/CEDE: 8E 02 21     STX $2102
+D4/CEE1: A9 07        LDA #$07
+D4/CEE3: 8D 05 21     STA $2105
+D4/CEE6: A9 58        LDA #$58
+D4/CEE8: 8D 07 21     STA $2107
+D4/CEEB: A9 50        LDA #$50
+D4/CEED: 8D 08 21     STA $2108
+D4/CEF0: A9 7C        LDA #$7C
+D4/CEF2: 8D 09 21     STA $2109
+D4/CEF5: 8D 0A 21     STA $210A
+D4/CEF8: A9 44        LDA #$44
+D4/CEFA: 8D 0B 21     STA $210B
+D4/CEFD: A9 77        LDA #$77
+D4/CEFF: 8D 0C 21     STA $210C
+D4/CF02: 20 22 CF     JSR $CF22
+D4/CF05: 9C 1A 21     STZ $211A
+D4/CF08: A9 13        LDA #$13
+D4/CF0A: 8D 2C 21     STA $212C
+D4/CF0D: A9 10        LDA #$10
+D4/CF0F: 8D 2D 21     STA $212D
+D4/CF12: A9 E0        LDA #$E0
+D4/CF14: 8D 32 21     STA $2132
+D4/CF17: A9 82        LDA #$82
+D4/CF19: 8D 30 21     STA $2130
+D4/CF1C: A9 81        LDA #$81
+D4/CF1E: 8D 31 21     STA $2131
+D4/CF21: 6B           RTL
+
+; [ Init Window Settings ]
+
+D4/CF22: A9 33        LDA #$33
+D4/CF24: 8D 23 21     STA $2123
+D4/CF27: 8D 24 21     STA $2124
+D4/CF2A: A9 08        LDA #$08
+D4/CF2C: 8D 26 21     STA $2126
+D4/CF2F: 8D 28 21     STA $2128
+D4/CF32: A9 F7        LDA #$F7
+D4/CF34: 8D 27 21     STA $2127
+D4/CF37: 8D 29 21     STA $2129
+D4/CF3A: 60           RTS
+
+; [ Save Memory for Mode 7 HDMA Data ]
+
+m7push:
+D4/CF3B: A6 00        LDX $00
+D4/CF3D: BD 00 06     LDA $0600,X
+D4/CF40: 9F 00 40 7F  STA $7F4000,X
+D4/CF44: E8           INX
+D4/CF45: E0 4C 05     CPX #$054C
+D4/CF48: D0 F3        BNE $CF3D
+D4/CF4A: 6B           RTL
+
+; [ Restore Memory for Mode 7 HDMA Data ]
+
+m7_pop:
+D4/CF4B: A6 00        LDX $00
+D4/CF4D: BF 00 40 7F  LDA $7F4000,X
+D4/CF51: 9D 00 06     STA $0600,X
+D4/CF54: E8           INX
+D4/CF55: E0 4C 05     CPX #$054C
+D4/CF58: D0 F3        BNE $CF4D
+D4/CF5A: 6B           RTL
