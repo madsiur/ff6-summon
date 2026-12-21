@@ -31,8 +31,8 @@ Source: [no-intro.org](https://datomatic.no-intro.org/index.php?page=show_record
 
 - The `src` directory has the bass assembly code.
 - The `notes` directory has all the notes used to make this hack, most being taken from [Everything's disassembly](https://github.com/everything8215/ff6).
-- The `rom` direcory is for the vanilla ROM.
-- The `output` folder is for the hack builds.
+- The `rom` directory is for the vanilla ROM.
+- The `output` directory is for the hack builds.
 - The `tools/bass` directory is for the bass assembler.
 - The `tools/saves` directory contain vanilla game saves, except `blackjack-relm-summon.srm` where Relm has the Summon command.
 
