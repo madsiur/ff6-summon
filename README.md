@@ -2,7 +2,7 @@
 
 ### Description
 
-A character given the Summon command ($19) will now be able to cast any Esper spell through a magic-like menu, givewn he has enough MP to do so and that he has not the Imp status. Relics like Economizer and Gold Hairpin do not affect Summon MP costs.
+A character given the Summon command ($19) will now be able to cast any Esper spell through a magic-like menu, given he has enough MP to do so and that he has not the Imp status set. Relics like Economizer and Gold Hairpin do not affect Summon MP costs.
 
 ### Build process
 
