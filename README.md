@@ -20,10 +20,10 @@ architectures
 ```
 File:	    Final Fantasy III (USA).sfc
 Size:	    3145728
-CRC32:	    a27f1c7a  selected
+CRC32:	    a27f1c7a
 MD5:	    e986575b98300f721ce27c180264d890
 SHA-1:	    4f37e4274ac3b2ea1bedb08aa149d8fc5bb676e7
-SHA-256:	0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2
+SHA-256:    0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2
 ```
 Source: [no-intro.org](https://datomatic.no-intro.org/index.php?page=show_record&s=49&n=0796)
 
