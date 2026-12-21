@@ -1,3 +1,4 @@
+notes/disasm/asm/*
 output/*
 !output/README.md
 rom/*
@@ -6,4 +7,3 @@ tools/bass/*
 !tools/bass/README.md
 tools/mesen/
 CLAUDE.md
-notes/NOTES.md
